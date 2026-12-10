@@ -313,39 +313,38 @@ function typeLead() {
 
 // ---------- about header: photo carousel ----------
 const carousel = (() => {
-  // Circular: a copy of the first slide sits after the last. Moving forward from the last slide slides
-  // onto that copy, then jumps (invisibly, without animation) back to the real first slide, so it
-  // always keeps going one step forward. Going back from the first slide does the reverse.
-  const root = $('carousel'), track = $('carousel-track');
-  const items = ABOUT.gallery, N = items.length;
+  // An endless loop where every step is the same move: the row slides one image to the left, then
+  // the image that left is moved to the end of the row (an instant, invisible re-order). Going back
+  // does the reverse. Last → first is therefore exactly as smooth as any other step.
+  const track = $('carousel-track');
+  const items = ABOUT.gallery;
   const slide = (g, k) => el('figure', { className: 'cslide' },
-    g.src ? el('img', { src: g.src, alt: g.alt || '', loading: k ? 'lazy' : 'eager', style: g.fit === 'contain' ? `object-fit:contain;background:${g.bg || '#000'}` : '' })
+    g.src ? el('img', { src: g.src, alt: g.alt || '', loading: k < 2 ? 'eager' : 'lazy', decoding: 'async',
+      style: g.fit === 'contain' ? `object-fit:contain;background:${g.bg || '#000'}` : '' })
           : el('div', { className: 'ph' }, el('span', { textContent: `IMAGE ${String(k + 1).padStart(2, '0')}` })),
     el('figcaption', { textContent: g.caption }));
-  track.replaceChildren(...items.map(slide), slide(items[0], 0));
-  let p = 0, timer = 0, moving = false;
-  const place = (k, animate) => {
-    track.style.transition = animate ? '' : 'none';
-    track.style.transform = `translateX(${-k * 100}%)`;
-    if (!animate) void track.offsetWidth;   // apply the jump before the next animated move
-    p = k;
-    [...track.children].forEach((c, n) => c.setAttribute('aria-hidden', String(n !== p)));
-  };
-  track.addEventListener('transitionend', e => { if (e.target !== track) return; moving = false; if (p === N) place(0, false); });
+  track.replaceChildren(...items.map(slide));
+  let timer = 0, moving = false;
+  const jump = x => { track.style.transition = 'none'; track.style.transform = `translateX(${x}%)`; void track.offsetWidth; };
+  const glide = x => { track.style.transition = ''; track.style.transform = `translateX(${x}%)`; };
+  const label = () => [...track.children].forEach((c, n) => c.setAttribute('aria-hidden', String(n !== 0)));
+  track.addEventListener('transitionend', e => {
+    if (e.target !== track || !moving) return;
+    if (moving === 1) { track.append(track.firstElementChild); jump(0); }   // forward: first goes to the end
+    moving = false; label();
+  });
   function step(dir) {
-    if (moving) return;
-    if (dir < 0 && p === 0) place(N, false);
-    moving = !reduceMotion;
-    place(p + dir, true);
-    if (!moving && p === N) place(0, false);
+    if (moving || items.length < 2) return;
+    if (dir > 0) { moving = 1; glide(-100); }
+    else { track.prepend(track.lastElementChild); jump(-100); moving = -1; glide(0); }   // back: last comes to the front
   }
   const stop = () => { clearInterval(timer); timer = 0; };
-  // A steady 4 s per image from the moment About opens (no pause on hover, so the first slide isn't held).
-  const start = () => { stop(); if (p === N) place(0, false); moving = false; if (!reduceMotion) timer = setInterval(() => step(1), 4000); };
-  const restart = () => { if (timer) start(); };
+  // A steady 4 s per image from the moment About opens.
+  const start = () => { stop(); if (moving === 1) { track.append(track.firstElementChild); } moving = false; jump(0); label(); if (!reduceMotion) timer = setInterval(() => step(1), 4000); };
+  const restart = () => { if (timer) { clearInterval(timer); timer = setInterval(() => step(1), 4000); } };   // reset the beat, don't interrupt a slide
   $('carousel-prev').addEventListener('click', () => { step(-1); restart(); });
   $('carousel-next').addEventListener('click', () => { step(1); restart(); });
-  place(0, false);
+  jump(0); label();
   return { start, stop };
 })();
 
