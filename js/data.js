@@ -878,7 +878,7 @@ export const PROJECTS = [
     summary:
       "RE:STAGE, a performing-arts building on Valencia Street in Los Angeles (black-box theatre, rehearsal studio, classrooms and lecture hall, café and fabrication shop), taken through design development as an integrated set: structure, envelope, materials, MEP, life safety, accessibility, cost and carbon, documented in 66 sheets and two construction animations.",
     details:
-      "Working in a team, we developed a studio project into an integrated building: structural, material and cladding systems chosen through documented comparisons of cost, weight and performance; three façade chunks resolved in wall sections and details; egress, fire separation and ADA plans; solar, wind and natural-ventilation studies; energy and daylight outcomes before and after design changes; mechanical and acoustic systems; and a cost and embodied-carbon analysis with proposed reductions. Following the course’s hybrid format, the set pairs 24 × 36 sheets with animations that build the structure and assemble a façade chunk layer by layer.",
+      "Each team in the course develops a design from the previous semester’s studio, and the project chosen for ours was RE:STAGE, the partner project my teammate and I had designed the semester before. Working as a team of nine, we developed it into an integrated building: structural, material and cladding systems chosen through documented comparisons of cost, weight and performance; three façade chunks resolved in wall sections and details; egress, fire separation and ADA plans; solar, wind and natural-ventilation studies; energy and daylight outcomes before and after design changes; mechanical and acoustic systems; and a cost and embodied-carbon analysis with proposed reductions. Following the course’s hybrid format, the set pairs 24 × 36 sheets with animations that build the structure and assemble a façade chunk layer by layer.",
     specs: [
       [
         "Course",
@@ -1753,12 +1753,12 @@ export const ABOUT = {
   // About carousel: highlights across the work. fit 'contain' shows a drawing whole on its own background.
   gallery: [
     { src: 'assets/projects/p05/robot-track.jpg', caption: 'Robotics + Biopolymer Composites · ABB arm on its linear track' },
+    { src: 'assets/projects/p01/breadboard.jpg', caption: 'Architectural Technologies · breadboard prototype of the haptic wearable: pulse sensor, haptic drivers and ESP32-C6' },
     { src: 'assets/projects/p05/extruder-green-wide.jpg', caption: 'Robotics + Biopolymer Composites · robotic printing of a shell-aggregate panel' },
     { src: 'assets/projects/p01/stepped-ribs.jpg', caption: 'Architectural Technologies · detail of a robotically formed aluminium panel' },
     { src: 'assets/projects/p03/tiles-offset.jpg', caption: 'Purifying Façades x Studio RAP · 3D-printed, glazed ceramic tiles', fit: 'contain', bg: '#f4f4f4' },
     { src: 'assets/projects/p01/axon-01.jpg', caption: 'Architectural Technologies · wireframe axonometric of the CLT building', fit: 'contain', bg: '#000000' },
     { src: 'assets/projects/p06/object-front-wide.jpg', caption: 'Earth as Object · rammed earth and found rock', fit: 'contain', bg: '#f1eae4' },
-    { src: 'assets/projects/p01/cover-forming-closeup.jpg', caption: 'Architectural Technologies · incremental sheet forming on an ABB arm' },
-    { src: 'assets/projects/p01/breadboard.jpg', caption: 'Architectural Technologies · breadboard prototype of the haptic wearable: pulse sensor, haptic drivers and ESP32-C6' }
+    { src: 'assets/projects/p01/cover-forming-closeup.jpg', caption: 'Architectural Technologies · incremental sheet forming on an ABB arm' }
   ]
 };

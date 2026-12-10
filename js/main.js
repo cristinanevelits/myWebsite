@@ -133,7 +133,6 @@ function renderList(list, items, empty = '') {
     head.setAttribute('aria-controls', `body-${p.id}`);
     const body = el('div', { className: 'proj__body', id: `body-${p.id}`, hidden: true },
       el('aside', { className: 'proj__text' },
-        el('h2', { className: 'proj__name', textContent: p.title }),
         el('dl', { className: 'specs' }, p.specs.map(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
         el('p', { className: 'proj__summary', textContent: p.summary }),
         // details may be one paragraph or a list of paragraphs
@@ -152,13 +151,28 @@ function renderList(list, items, empty = '') {
     return el('article', { className: 'proj', id: p.id }, head, body);
   }));
 }
+// Opening shows the project at once (the click then scrolls to it). Closing is a quick fade: the
+// content fades and lifts away (opacity and transform only, so it stays smooth however large the
+// project is), then the project closes; if you were scrolled inside it, its row is put back at the top.
 function setOpen(id, open) {
   const head = $(`head-${id}`), body = $(`body-${id}`);
   head.setAttribute('aria-expanded', String(open));
-  body.hidden = !open;
   head.parentElement.classList.toggle('is-open', open);
   // Videos play only while their project is open.
   for (const v of body.querySelectorAll('video')) open && !reduceMotion ? v.play().catch(() => {}) : v.pause();
+  clearTimeout(body._t);
+  const reset = () => { body.style.opacity = ''; body.style.transform = ''; body.style.transition = ''; };
+  if (open || reduceMotion) { reset(); body.hidden = !open; return; }
+  body.style.transition = 'opacity 170ms ease-out, transform 170ms ease-out';
+  body.style.opacity = '0';
+  body.style.transform = 'translateY(-10px)';
+  body._t = setTimeout(() => {
+    const topbar = document.querySelector('.topbar').offsetHeight;
+    const wasInside = head.getBoundingClientRect().top < topbar;
+    body.hidden = true;
+    reset();
+    if (wasInside) scrollTo({ top: head.parentElement.getBoundingClientRect().top + scrollY - topbar, behavior: 'auto' });
+  }, 170);
 }
 function openProject(id) {
   chain.record(id);
@@ -457,6 +471,29 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     dot.classList.add('is-on');
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => dot.classList.remove('is-on'));
+}
+
+// ---------- contact form ----------
+// The footer email link opens a small form; Send hands the subject and message to the visitor's
+// mail app, addressed and filled in, ready to send.
+{
+  const mail = $('mail'), link = document.querySelector('.foot__contact a');
+  const address = link.getAttribute('href').replace(/^mailto:/, '');
+  let from = null;
+  const open = e => { e.preventDefault(); from = document.activeElement; mail.hidden = false; document.body.classList.add('is-viewing'); $('mail-subject').focus(); };
+  const close = () => { mail.hidden = true; document.body.classList.remove('is-viewing'); from?.focus(); };
+  link.addEventListener('click', open);
+  $('mail-close').addEventListener('click', close);
+  $('mail-cancel').addEventListener('click', close);
+  mail.addEventListener('click', e => { if (e.target === mail) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mail.hidden) close(); });
+  $('mail-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = `subject=${encodeURIComponent($('mail-subject').value)}&body=${encodeURIComponent($('mail-body').value)}`;
+    location.href = `mailto:${address}?${q}`;
+    $('mail-form').reset();
+    close();
+  });
 }
 
 // ---------- start ----------

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Cristina Nevelits</title>
   <meta name="description" content="Portfolio of Cristina Nevelits: robotic fabrication, computational design, structural systems and embedded prototyping.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230f0f0f'/%3E%3Ccircle cx='5' cy='5' r='2' fill='%237f95e6'/%3E%3Ccircle cx='11' cy='11' r='2' fill='%23d9d7d2'/%3E%3Cpath d='M5 5L11 11' stroke='%23d9d7d2' stroke-width='.8'/%3E%3C/svg%3E">
@@ -105,6 +105,23 @@
       </span>
     </div>
     <div class="viewer__track" id="viewer-track"></div>
+  </div>
+
+  <!-- Contact form: opens from the email link in the footer -->
+  <div class="mail" id="mail" hidden role="dialog" aria-modal="true" aria-labelledby="mail-title">
+    <form class="mail__box" id="mail-form">
+      <div class="mail__head">
+        <h2 class="mail__title" id="mail-title">Contact</h2>
+        <button type="button" class="mail__close" id="mail-close" aria-label="Close">×</button>
+      </div>
+      <p class="mail__to">To <span>nevelitsc@gmail.com</span></p>
+      <label class="mail__field"><span>Subject</span><input id="mail-subject" type="text" required autocomplete="off"></label>
+      <label class="mail__field"><span>Message</span><textarea id="mail-body" rows="8" required></textarea></label>
+      <div class="mail__actions">
+        <button type="button" class="mail__cancel" id="mail-cancel">Cancel</button>
+        <button type="submit" class="mail__send">Send <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
   </div>
 
   <script type="module" src="js/main.js"></script>

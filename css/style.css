@@ -33,6 +33,9 @@
 * { box-sizing: border-box; }
 ::selection { background: var(--accent); color: #0f0f0f; }   /* selected text: cobalt */
 html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
+/* The page never moves sideways: only vertical scrolling and no page pinch-zoom (iOS included).
+   Sideways drags on the matrix still go to the matrix. 'clip' keeps sticky elements working. */
+html, body { overflow-x: clip; overscroll-behavior-x: none; touch-action: pan-y; max-width: 100%; }
 /* Crossed zeros everywhere, like a code font. Set on every element because the `font` shorthand used
    throughout resets numeric variants. */
 *, *::before, *::after { font-feature-settings: "zero" 1 !important; }
@@ -150,7 +153,6 @@ main { padding: 0 var(--gutter); }
   /* the text column scrolls on its own, so long descriptions never wait on the image grid */
   max-height: calc(100vh - var(--top-h) - 40px); overflow-y: auto; overscroll-behavior: contain; padding-right: 8px;
   scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
-.proj__name { margin: 0 0 12px; font: 500 15px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--fg); }
 .subtabs { display: flex; gap: 4px; }
 .subtab { border: 1px solid var(--line-2); background: none; cursor: pointer; padding: 7px 14px; border-radius: 999px;
   font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
@@ -293,6 +295,27 @@ body.is-viewing { overflow: hidden; }
 .foot__contact { text-align: center; }
 .foot__contact a { margin-left: 8px; color: var(--fg); text-decoration: none; text-transform: none; letter-spacing: .04em; border-bottom: 1px solid var(--line-2); }
 .foot__contact a:hover { border-color: var(--fg); }
+
+/* ---------- contact form ---------- */
+.mail { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--gutter); background: rgba(8,8,8,.72); backdrop-filter: blur(6px); }
+.mail[hidden] { display: none; }
+.mail__box { width: min(560px, 100%); display: grid; gap: 14px; padding: 22px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 14px; }
+.mail__head { display: flex; align-items: center; justify-content: space-between; }
+.mail__title { margin: 0; font: 500 15px var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.mail__close { border: 0; background: none; color: var(--fg-2); font-size: 22px; line-height: 1; cursor: pointer; }
+.mail__close:hover { color: var(--fg); }
+.mail__to { margin: 0; font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); }
+.mail__to span { color: var(--fg-2); text-transform: none; letter-spacing: .04em; }
+.mail__field { display: grid; gap: 6px; }
+.mail__field span { font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); }
+.mail__field input, .mail__field textarea { width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px;
+  color: var(--fg); font: 16px/1.45 var(--sans); resize: vertical; }   /* 16px: iOS won't zoom on focus */
+.mail__field input:focus, .mail__field textarea:focus { outline: none; border-color: var(--accent); }
+.mail__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.mail__actions button { border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 16px; cursor: pointer; background: none;
+  font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+.mail__actions .mail__send { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.mail__actions .mail__send:hover { background: var(--accent); border-color: var(--accent); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {
