@@ -1701,7 +1701,266 @@ export const PROJECTS = [
 
 // Levels: 1 introduced · 2 proficient · 3 expert. Drawn from the resume; adjust as you see fit.
 // Research entries: same fields as a project (id 'r01', 'r02'…). Shown under Projects + Research → Research.
-export const RESEARCH = [];
+export const RESEARCH = [
+  {
+    "id": "r01",
+    "kind": "paper",
+    "title": "Pre-Thesis Research",
+    "year": "2026",
+    "discipline": "Pre-thesis",
+    "topics": [
+      "research"
+    ],
+    "specs": [
+      [
+        "Course",
+        "Pre-thesis research, SCI-Arc"
+      ],
+      [
+        "Advisor",
+        "To be added"
+      ],
+      [
+        "Term",
+        "To be added"
+      ]
+    ],
+    "course": "Course description to be added.",
+    "tags": [
+      "Pre-thesis"
+    ],
+    "summaryLabel": "Summary",
+    "summary": "Research in progress. The paper and its summary will be added here.",
+    "sections": [],
+    "pdfs": []
+  },
+  {
+    "id": "r02",
+    "kind": "paper",
+    "title": "A History of Worldmaking",
+    "year": "2026",
+    "discipline": "History + theory",
+    "topics": ["research", "control"],
+    "specs": [
+      [
+        "Course",
+        "HT2766 A History of Worldmaking, SCI-Arc"
+      ],
+      [
+        "Instructor",
+        "Damjan Jovanovic"
+      ],
+      [
+        "Term",
+        "Fall 2026"
+      ],
+      [
+        "Format",
+        "History + theory seminar"
+      ],
+      [
+        "Work",
+        "Two written propositions"
+      ]
+    ],
+    "course": "A seminar on architecture’s history told through the worlds it has imagined, from cosmological diagrams, perspective and the ideal city to cinema, games, simulation and AI world models: how worlds are conceived, represented, inhabited and changed.",
+    "tags": [
+      "Worldmaking",
+      "Utopia",
+      "Collective space",
+      "Spatial governance",
+      "Markov chains",
+      "Cybernetics"
+    ],
+    "summaryLabel": "Summary",
+    "summary": "Two propositions on how architecture makes worlds. The first argues that a world requires a coherent order people can enter, question or resist, reading shared centres, More’s Utopia and Superstudio’s Continuous Monument for the tension between collective life and control. The second proposes a city whose shared rooms are governed by their inhabitants through a revisable Markov-chain ruleset, then tests who that system leaves out.",
+    "sections": [
+      [
+        "Conversation I — A world requires…",
+        [
+          "A world requires a coherent order that people can enter, question, or resist. I’m interested in how architecture makes worlds not only by organizing space, but by shaping relationships between people and a community. A city or building determines what we share, how we move, where we gather, and sometimes who gets to make decisions. These arrangements can create a sense of community, but they can also become a means of controlling it when corrupted. I think this tension is especially important when architecture attempts to imagine a better form of collective life.",
+          "Eliade’s The Sacred and the Profane made me think about how a shared center gives a world meaning. For him, sacred space is distinct from ordinary, undifferentiated space because it provides orientation. I wonder whether something similar happens in communal living. A courtyard, shared kitchen, or assembly space can become a center through the routines and relationships that develop around it, as third spaces. The significance of these spaces comes not only from their design, but from what people repeatedly do together. Yet a center also produces boundaries: who belongs, who remains outside, and whose practices give the space its meaning?",
+          "More’s Utopia makes this contradiction especially interesting. Its common property and coordinated daily life raise questions that are also central to socialist thought: what should belong to everyone, and how should people organize life together? The idea of collective ownership suggests that architecture could support a society less divided by private interests. Yet Utopia’s apparent equality depends on strict routines and regulated movement; sharing resources does not automatically mean sharing power. A world designed for the collective can still leave little room for individual difference, especially if the collective order is decided in advance. However, this may be rather an issue of representation.",
+          "Furthermore, Goodman helped understand worlds as constructed through systems of relations rather than as neutral containers. Superstudio’s Continuous Monument turns this problem into an architectural image; its repeated grid stretches across different landscapes as though one order could organize everything. That continuity might suggest a world without divisions, but it also threatens to erase the identities of the places and communities it covers. It makes me question whether imposing the same system everywhere can really produce a shared world, or whether collective life depends on differences that a universal design cannot anticipate.",
+          "This brings me to the problem of the opening proposition. If a society prevents people from resisting its rules, does it stop being a world? Even an oppressive, corrupt order creates a reality that people must navigate. Maybe resistance is not a condition for a world to exist, but a measure of whether its inhabitants can participate in changing its rules. Architecture makes a world by establishing shared spaces, orientations, and relationships of collectivity. What matters politically is whether the people who live within that order can also impact and shape it."
+        ],
+        "part"
+      ],
+      [
+        "Conversation II — What if…",
+        [
+          "What if the right to determine how a city’s shared spaces are organized belonged to its inhabitants rather than its property owners?"
+        ],
+        "part"
+      ],
+      [
+        "1. A place you know",
+        [
+          "An apartment building in a contemporary city. Its spatial organization is inseparable from its political organization: ownership determines who can enter, occupy, and alter space.",
+          "What counts: property and its exchange value. What orients: the distinction between private and communal space, and the authority of the owner. What disappears: the everyday relationships and knowledge of inhabitants that cannot be registered through property ownership."
+        ]
+      ],
+      [
+        "2. Change one condition",
+        [
+          "Transfer the authority to determine the use of shared space from property ownership to inhabitation. Buildings are held in neighborhood trusts, while personal rooms and privacy remain protected.",
+          "Collective ownership becomes collective authorship. In my concept matrix, center connects to sacred space, orientation, and colonialism. Rather than giving each neighborhood a permanent center, collective activities can produce temporary centers: a kitchen, workshop, or courtyard becomes significant through use. Architecture develops through adaptable partitions and shared infrastructure.",
+          "Ana, 34, is a night-shift nurse living in one of these buildings. Her everyday world is organized around a different sequence of activities from that of most neighbors."
+        ]
+      ],
+      [
+        "3. Make it operate",
+        [
+          "Rule: each shared room has several possible states: kitchen, workshop, quiet room, or assembly space. Residents collectively define the probabilities of transitioning between them. A Markov chain algorithm proposes the next state based on the current state and these probabilities. Changes require approval and must respect accessibility, privacy, and ecological limits.",
+          "Loop: current state → probabilistic proposal → approved trial → inhabitation → feedback → revision. Residents periodically adjust the transition probabilities in response to experience, while maintenance crews assess resources and a common budget compensates labor. Different spatial sequences emerge from a shared ruleset rather than a predetermined architectural form.",
+          "Authority: the neighborhood sets local goals, while the federation handles conflicts across boundaries. Following Gordon Pask’s architectural mutualism, inhabitants and environment transform each other. The political question is whether inhabitants can change the rules of adaptation, not merely respond to them."
+        ]
+      ],
+      [
+        "4. Give it three layers",
+        [
+          "World model: a non-arboreal network of neighborhood assemblies connected through shared infrastructure. Each neighborhood has a revisable transition matrix. The city develops through multiple possible spatial trajectories rather than a single master plan.",
+          "World image: a city of differentiated communal spaces, represented through local maps that show current uses, trial periods, resource flows, and unresolved disputes. Following Cosgrove, no single viewpoint can adequately represent the whole. Inhabitant’s model: Ana assumes equal voting rights mean equal influence. Returning from work, she discovers that her communal quiet room has become a workshop. Frequent daytime activity had influenced the transition probabilities, while her need for rest was underrepresented. She can request a review, but her capacity to participate is unequal."
+        ]
+      ],
+      [
+        "5. Test the remainder",
+        [
+          "Who pays? Children, newcomers, people with little free time, and nonhuman inhabitants cannot necessarily express their needs through assemblies. The system risks making visible participation the measure of belonging.",
+          "What resists? During a prolonged heat wave, a neighborhood reserves its cooled rooms for residents while outsiders need shelter. Its autonomy contradicts the larger city's commitment to collective welfare. The boundaries that enable local self-governance also enable exclusion.",
+          "What must change? Local control cannot be absolute. Emergency access and basic rights must override probabilistic proposals. A simple Markov chain also cannot account for histories beyond its current state unless relevant information is incorporated into that state. Asynchronous participation and independent appeals become necessary, introducing another potentially contested authority."
+        ]
+      ],
+      [
+        "Connection to Conversation I",
+        [
+          "Thomas More’s Utopia and Superstudio’s Continuous Monument led me to question whether equality requires a universal order. My matrix connects politics, control, regulation, equality, grids, and standardization to worldbuilding. This proposition replaces a universal spatial form with a common, revisable political framework.",
+          "I now understand a world less as a finished composition and more as a system of relations that produces consequences beyond its author’s intentions. Resistance is not a condition for a world to exist; it reveals where its rules fail to register something. Collective authorship requires the material conditions to participate, not simply the formal right to do so."
+        ]
+      ],
+      [
+        "The concept matrix",
+        [
+          "The matrix I drew connects center, perspective, myth, world, and worldbuilding through political and spatial concepts. For this proposition, the relevant reading path runs through center and orientation, politics and control, autonomy and boundaries, rulesets and non-arboreal structures, and worldbuilding through social order and standardization. The network itself suggests that a world can emerge through interdependent relations rather than a single hierarchy. The proposal tests this idea through collective spatial governance and the conflicts that arise between local autonomy and shared obligations. The conceptual matrix suggests possible relationships; a Markov transition matrix formalizes probabilities between spatial states. They are distinct, but both shift attention from a fixed whole toward relationships and possible transformations."
+        ]
+      ],
+      [
+        "Sources and references",
+        [
+          "Mircea Eliade, The Sacred and the Profane: The Nature of Religion (1959), Chapter I.",
+          "Nelson Goodman, Ways of Worldmaking (1978), Chapter 1, “Words, Works, Worlds.”",
+          "Thomas More, Utopia (1516), Book II.",
+          "Superstudio, The Continuous Monument (1969–1971).",
+          "Gordon Pask, “The Architectural Relevance of Cybernetics” (1969), pp. 494–496.",
+          "Denis Cosgrove, Apollo’s Eye (2001), Chapter 9, pp. 235–267."
+        ],
+        "refs"
+      ]
+    ],
+    "figures": [
+      { "type": "image", "src": "assets/research/worldmaking-utopia-woodcut.jpg", "aspect": "1051 / 1473", "group": "Conversation I", "caption": "The island of Utopia, woodcut from the 1516 edition of Thomas More’s Utopia. Bibliothèque nationale de France." },
+      { "type": "image", "src": "assets/research/worldmaking-concept-matrix.jpg", "aspect": "1377 / 1063", "group": "Conversation II", "caption": "Semester concept matrix: original handwritten map developed throughout the semester." }
+    ],
+    "pdfs": [
+      [
+        "Conversation I (PDF)",
+        "assets/research/worldmaking-conversation-1.pdf"
+      ],
+      [
+        "Conversation II (PDF)",
+        "assets/research/worldmaking-conversation-2.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "r03",
+    "abstract": "This paper reads the Westin Bonaventure in Los Angeles as a historicized mask: a building that neither imitates the city nor shuts it out, but reorganizes urban conditions such as density, movement, visibility and encounter into an enclosed interior. Three operations are traced. Through construction, the central concrete core and exposed circulation bring to the surface what Giedion described as the hidden, decisive layer of modern building, yet stage it as spectacle rather than transparency. Through spatial organization, oppositions of mass and glass, void and path, visibility and restriction make the interior legible in Barthes’s semiotic terms, as a city that is read as much as occupied. Through continuity, the building gathers specialized parts into one fragmented, disorienting whole that anticipates Koolhaas’s Junkspace. The paper argues that the Bonaventure marks a shift in which architecture no longer responds to the city but produces it, replacing direct urban experience with a controlled interior representation, and reveals both the power and the cost of that substitution.",
+    "wide": true,
+    "kind": "paper",
+    "title": "The Historicized Mask: Westin Bonaventure",
+    "year": "2026",
+    "discipline": "History + theory",
+    "topics": ["research", "structure", "building-systems", "facade"],
+    "specs": [
+      [
+        "Course",
+        "HT2121 Architecture Urbanism III, SCI-Arc"
+      ],
+      [
+        "Instructor",
+        "Erik Ghenoiu"
+      ],
+      [
+        "Teaching fellow",
+        "Basheer Hejal"
+      ],
+      [
+        "Term",
+        "Spring 2026"
+      ],
+      [
+        "Work",
+        "Research paper"
+      ]
+    ],
+    "course": "A survey of 20th- and 21st-century architecture and urbanism: major movements and works read through their cultural, political and technological contexts, with fieldwork on a building and close reading of a critical author.",
+    "tags": [
+      "Westin Bonaventure",
+      "Late modernism",
+      "Urban interior",
+      "Semiotics",
+      "Junkspace",
+      "Circulation"
+    ],
+    "summaryLabel": "Summary",
+    "summary": "John Portman’s Westin Bonaventure in Los Angeles read as a historicized mask: a building that does not shut the city out but rebuilds it inside, turning exposed circulation, a central concrete core and reflective surfaces into a controlled, legible interior city. The argument draws on Giedion (construction), Barthes (urban semiotics) and Koolhaas (Junkspace).",
+    "sections": [
+      [
+        "Paper",
+        [
+          "The most immediate condition within the Westin Bonaventure is that movement is not hidden. Circulation is exposed, layered, and constantly visible within a large interior void. Ramps, bridges, and balconies do not disappear into corridors but instead structure the experience of the space itself. The building does not guide movement quietly; it stages it. This staging makes circulation more than a practical device. Movement becomes part of the architecture’s visible content, something both performed and watched. The user is not simply passing through space but entering into a field of layered relationships, where paths and viewpoints become part of a larger spatial composition. In this way, circulation is not secondary to the Bonaventure’s identity. It is one of the primary means through which the building produces meaning.",
+          "This paper argues that the Bonaventure operates as a historicized mask, in which the city is not directly experienced but reorganized and reproduced as an interior condition. Through construction, spatial organization, and surface, the building filters and replaces the external urban environment with a controlled, legible system.",
+          "The idea of the mask here is not just decorative. It does not refer to a thin facade placed over reality, but to a spatial operation that both conceals and reconstructs. The Bonaventure does not simply separate the user from the surrounding city. It takes urban conditions such as density, movement, visibility, and social encounter and reformulates them within an enclosed architectural environment. The city is therefore not absent, but an interiorized image of itself.",
+          "The Bonaventure’s spatial condition is not an isolated phenomenon. It belongs to a longer trajectory of architecture. Giedion emphasizes this continuity when he writes, “We see at the same time, indeed with greater assurance, that the architecture we now describe as ‘new’ is a legitimate part of an entire century of development.” This statement reframes modern architecture as an evolution rather than a rupture. The Bonaventure should therefore be understood as an intensification of ongoing transformations in structure and perception. It is not simply a strange late-modern object detached from architectural history. Rather, it extends a longer historical movement in which architecture increasingly abandons static monumentality in favor of new forms of construction.",
+          "The transformation is also not purely technical. Giedion insists that “Construction is also not mere ratio. The attitude that drove the previous century to expand our knowledge of matter, so much that it resulted in a previously inconceivable command of it, is as much the expression of an instinctive drive as is any artistic.” Construction therefore carries intention beyond efficiency. In the Bonaventure, this is evident in the way structure organizes experience. The central concrete core does not simply support the building. It produces orientation, hierarchy, and movement. It functions as both a structural anchor and a perceptual center. Giedion’s point is especially useful here because it allows construction to be read not as background engineering, but as an active architectural force.",
+          "Giedion further describes construction as operating beneath visibility: “What remains unfaded of the architecture is those rare instances when construction breaks through. Construction based entirely on provisional purposes, service, and change is the only part of building that shows an unerringly consistent development. Construction in the nineteenth century plays the role of the sub-conscious. Outwardly, construction still boasts the old pathos; underneath, concealed behind facades, the basis of our present existence is taking shape.” In the Bonaventure, this concealed condition becomes moreso exposed. Circulation is no longer a hidden infrastructure but a visible system. This passage is especially important because it describes construction as both hidden and historically decisive. The building seems to enact the very “breaking through” that Giedion identifies. What is usually buried beneath facade and ornament becomes part of the building’s visible image. Yet the Bonaventure does not simply reveal construction in a literal or transparent way. Instead, it aestheticizes that revelation, turning structural and circulatory systems into a theatrical spatial field.",
+          "This exposure, however, does not create transparency in the conventional sense. Instead, it produces a more controlled environment. The building reframes perception by reorganizing urban experience - internally. The city is no longer encountered directly. It is reconstructed through structure. This is one of the Bonaventure’s central paradoxes. It appears open because movement is so visible, because levels are stacked in view, and because reflective surfaces increase the sense of exposure, yet, that visibility is entirely curated. The user sees only what the building has already framed. The apparent openness of the interior is therefore not the openness of the city and the building does not open itself to the city so much as absorb the city into its own spatial logic.",
+          "If construction reorganizes perception, it also produces meaning. Barthes identifies a tension between function and meaning, arguing, “We gradually discover that there exists a kind of contradiction between signification and another order of phenomena, and that consequently signification possesses an irreducible specificity. For instance, certain urbanists, or certain of those investigators who are studying urban planning, are obliged to note that, in certain cases, there exists a conflict between the functionalism of a part of the city, let us say of a neighborhood or a district, and what I should call its semantic content (its semantic power).” In this sense, the Bonaventure’s circulation system is efficient, yet its spatial effect exceeds utility. A ramp does not simply transport a body from one point to another - it also signifies motion, public visibility, and internal dynamism. Barthes helps clarify that function never fully exhausts meaning. The Bonaventure’s spaces work, but they also communicate.",
+          "The atrium does not simply connect spaces. It produces an image of the city. The layering of levels, the visibility of movement, and the use of reflective surfaces create a condition in which urban life is represented rather than directly experienced. This representation depends on compression.",
+          "Barthes further explains that cities operate through structured contrasts: “From all evidence, each city possesses this kind of rhythm; Kevin Lynch has noted as much: there exists in every city, from the moment when it is truly inhabited by man, and made by him, that basic rhythm of signification which is opposition, alternation and juxtaposition of marked and nonmarked elements.” The Bonaventure reproduces this internally. Heavy concrete contrasts with reflective glass. Open void contrasts with enclosed circulation paths. Visibility contrasts with restriction. These oppositions are not accidental. They are what make the building legible as a signifying environment. One understands the space through alternation and juxtaposition rather than through singular clarity. The Bonaventure creates a rhythm of marked and unmarked elements, of emphasis and recession, that allows the interior to function like a semiotic city. It is not only occupied but read.",
+          "These oppositions produce legibility. The building becomes readable as a system. However, this readability does not equate to transparency. It is mediated through signification. The user can perceive the major terms of the system, the central void, the bridges, the elevators, the concrete mass, yet still remain uncertain about precise orientation. This gap between legibility and mastery is essential.",
+          "Barthes also emphasizes the role of specialized spaces, noting, “Hence we discover that, if we want to produce the semiology of the city, we must intensify, more meticulously, the signifying division. For this, I appeal to my experience as an amateur of cities. We know that, in certain cities, there exist certain spaces which present a very extended specialization of functions.” The Bonaventure intensifies this condition. Each programmatic element is clearly defined, yet all are contained within a single continuous volume. Rooms, lobbies, shops, balconies, elevators, and circulation paths are specialized, but they do not disperse across an actual city. Instead, they are concentrated into one interior totality. The building condenses specialized urban functions into a singular megastructure. Barthes’s emphasis on signifying division is useful here because the Bonaventure depends on the differentiation of parts in order to produce the impression of an internal city.",
+          "All this produces a semiotic environment. The building does not reveal the city as it is. It encodes it. Urban life becomes structured as a system of signs. Its materials, paths, layers, and thresholds all direct interpretation. Reflective surfaces signify multiplicity and immateriality. Concrete suggests permanence and infrastructural force. Visible circulation signifies collective movement. The user is therefore not only moving through the Bonaventure, but also reading a constructed language of urban interiority.",
+          "Koolhaas provides a framework for understanding the broader spatial condition in which the Bonaventure operates. He describes a shift from structured composition to accumulation, writing, “Each element performs its task in negotiated isolation. Whereas detailing once suggested the coming together, possibly forever, of disparate materials, it is now a transient coupling, waiting to be undone, unscrewed, a temporary embrace with a high probability of separation; no longer the orchestrated encounter of difference, but the abrupt end of a system, a stalemate.” The building is continuous but fragmented. Koolhaas’s language of “negotiated isolation” and “temporary embrace” helps explain why the Bonaventure feels both unified and discontinuous at once, paradoxically. It is less a singular composition than an accumulation of adjacent systems. The parts meet, but they do not fully synthesize. Their relation is provisional, tense, and incomplete.",
+          "Koolhaas further describes Junkspace as paradoxical, capable of being “absolutely chaotic or frighteningly aseptic—like a best-seller—overdetermined and indeterminate at the same time. There is something strange about ballrooms, for instance: huge wastelands kept column-free for ultimate flexibility.” The Bonaventure produces this same duality. Its system is highly controlled, yet difficult to fully comprehend. Movement is structured, yet disorienting. The building is polished and managed, but also spatially excessive. Koolhaas’s contrast between chaos and asepsis is especially relevant because the Bonaventure similarly oscillates between spectacle and emptiness, between intense visual stimulation and somewhat blank interior expanses. This leads to a loss of spatial certainty. Koolhaas writes, “The curse of public space: latent fascism safely smothered in signage, stools, sympathy …Junkspace is postexistential; it makes you uncertain where you are, obscures where you go, undoes where you were. Who do you think you are? Who do you want to be?”. What matters in this passage is not only disorientation, but the deeper instability of subject-position that Koolhaas describes. Junkspace unsettles not just navigation, but identity and relation. In the Bonaventure, the visitor is repeatedly repositioned through escalators, reflective surfaces, interior balconies, and disconnected paths. One is made aware of oneself as an occupant of a system that is difficult to command or not abide by. Space no longer confirms a stable point of view. Instead, it absorbs the subject into a circulating interior field.",
+          "Koolhaas also critiques the preservation of historical forms, describing “the maintenance of historical complexes that nobody wants but that the Zeitgeist has declared sacrosanct.” The Bonaventure does not preserve history directly. Instead, it absorbs and transforms it. The city is not maintained as an external condition. It is reconfigured within the building. This is why the concept of the historicized mask is useful. The Bonaventure does not imitate older urban forms, nor does it freeze them in place as heritage. It extracts certain urban relations and reincorporates them within a late-modern interior apparatus.",
+          "The Bonaventure operates as a mask, but not as a superficial layer. It does not simply cover the city. It reorganizes it, and this distinction matters. A superficial reading of the mask would suggest only concealment or illusion. But the Bonaventure’s masking function is productive. It creates a substitute urban condition that becomes experientially real for the subject moving through it. The exterior city is screened out, but in its place arises a different kind of city, one based on circulation, reflection, interior monumentality, and managed visibility. The mask therefore does not deny reality outright. It reconstructs it in another form.",
+          "Through construction, the building reframes perception. Through spatial organization, it produces meaning. Through continuity, it absorbs urban conditions into an interior system. Each of these operations reinforces the others. Construction supplies the building’s hidden and visible order. Spatial organization distributes that order into experience. Continuity then binds those differentiated experiences into a total environment.",
+          "The mask therefore functions as a historical condition. It emerges from the structural transformations described by Giedion. It operates through the semiotic systems described by Barthes. It participates in the continuous spatial condition described by Koolhaas. The building is not just an engineering development, not just a semiotic environment, and not just an example of Junkspace - it is all of these at once. The concept of the historicized mask is useful precisely because it gathers these dimensions into a single interpretation.",
+          "The city is not absent. It is present as representation. It is filtered through structure, encoded through spatial relationships, and contained within an interior system. The Westin Bonaventure reveals a shift in how architecture engages the city. It does not extend urban space outward but rather internalizes it. Through exposed circulation, centralized structure, and reflective surfaces, it transforms the city into a controlled interior environment.",
+          "This transformation removes unpredictability. It substitutes direct experience with mediated perception. The concept of the historicized mask clarifies this condition. It shows how architecture can simultaneously conceal and reconstruct reality. That is why the building remains so compelling. It demonstrates that architecture can absorb urban life into itself and reproduce it as an interior image. In doing so, it reveals both the power and the cost of such a transformation.",
+          "This suggests a broader implication: contemporary architecture does not simply respond to urban conditions - it produces them. The city becomes an architectural construct rather than an external field. The Bonaventure, therefore, stands as an early and powerful example of a larger shift, one in which the built environment increasingly simulates, organizes, and interiorizes what once belonged to the open city. In the Bonaventure, urban life is no longer encountered directly. It is staged, structured, and contained. The city persists, but only as an interior, urban system.",
+          "What the building finally offers is not the city itself, but a historicized mask of the city, one that transforms public complexity into architectural order and urban reality into interior representation."
+        ]
+      ],
+      [
+        "Sources and references",
+        [
+          "Sigfried Giedion, Space, Time and Architecture: The Growth of a New Tradition, 5th ed. (Cambridge, MA: Harvard University Press, 1967), 86–87.",
+          "Roland Barthes, “Semiology and Urbanism,” in The Semiotic Challenge, trans. Richard Howard (New York: Hill and Wang, 1988), 414–16.",
+          "Rem Koolhaas, “Junkspace,” October 100 (Spring 2002): 175–190."
+        ],
+        "refs"
+      ]
+    ],
+    "pdfs": [
+      [
+        "Download paper (PDF)",
+        "assets/research/historicized-mask-bonaventure.pdf"
+      ]
+    ]
+  }
+];
 
 export const SKILLS = [
   { group: 'CAD + computation', items: [

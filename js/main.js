@@ -131,7 +131,7 @@ function renderList(list, items, empty = '') {
       el('span', { className: 'proj__year', textContent: p.year }),
       el('span', { className: 'proj__toggle', ariaHidden: 'true' }));
     head.setAttribute('aria-controls', `body-${p.id}`);
-    const body = el('div', { className: 'proj__body', id: `body-${p.id}`, hidden: true },
+    const body = p.kind === 'paper' ? paperBody(p) : el('div', { className: 'proj__body', id: `body-${p.id}`, hidden: true },
       el('aside', { className: 'proj__text' },
         el('dl', { className: 'specs' }, p.specs.map(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
         el('p', { className: 'proj__summary', textContent: p.summary }),
@@ -154,6 +154,35 @@ function renderList(list, items, empty = '') {
 // Opening shows the project at once (the click then scrolls to it). Closing is a quick fade: the
 // content fades and lifts away (opacity and transform only, so it stays smooth however large the
 // project is), then the project closes; if you were scrolled inside it, its row is put back at the top.
+// A research paper: text only. The sidebar holds the specs, a short note on the class, tags and
+// the PDF downloads; the main column holds the summary and the paper itself.
+function paperBody(p) {
+  const pdfs = p.pdfs || [];
+  const downloads = pdfs.length
+    ? pdfs.map(([label, href]) => el('a', { className: 'paper__download', href, download: '', textContent: `${label} ↓` }))
+    : el('span', { className: 'paper__download is-off', textContent: 'Paper PDF coming soon' });
+  const figs = p.figures || [];
+  const figures = figs.length ? el('div', { className: 'paper__figs' }, figs.map((m, i) =>
+    el('figure', { className: 'paper__fig' },
+      el('button', { type: 'button', className: 'paper__figbtn', ariaLabel: `Open figure ${i + 1}: ${m.caption}`,
+        onclick: () => openViewer({ title: p.title, media: figs }, i) },
+        el('img', { src: m.src, alt: m.caption, loading: 'lazy', style: `aspect-ratio: ${m.aspect}` })),
+      el('figcaption', { textContent: m.caption })))) : [];
+  return el('div', { className: `proj__body paper${p.wide ? ' paper--wide' : ''}${figs.length ? ' paper--figs' : ''}`, id: `body-${p.id}`, hidden: true },
+    el('aside', { className: 'paper__meta' },
+      el('dl', { className: 'specs' }, p.specs.map(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
+      p.course ? el('p', { className: 'paper__course', textContent: p.course }) : [],
+      (p.tags || []).length ? el('ul', { className: 'paper__tags', ariaLabel: 'Tags' }, p.tags.map(t => el('li', { textContent: t }))) : [],
+      el('div', { className: 'paper__downloads' }, downloads)),
+    el('article', { className: 'paper__text' },
+      p.abstract ? [el('h3', { className: 'paper__label', textContent: 'Abstract' }), el('p', { className: 'paper__abstract', textContent: p.abstract })] : [],
+      el('h3', { className: 'paper__label', textContent: p.summaryLabel || 'Abstract' }),
+      el('p', { className: 'paper__abstract', textContent: p.summary }),
+      (p.sections || []).map(([h, t, kind]) => [
+        el('h3', { className: kind === 'part' ? 'paper__part' : 'paper__label', textContent: h }),
+        [].concat(t).map(par => el('p', { className: kind === 'refs' ? 'paper__ref' : '', textContent: par }))])),
+    figures);
+}
 function setOpen(id, open) {
   const head = $(`head-${id}`), body = $(`body-${id}`);
   head.setAttribute('aria-expanded', String(open));
@@ -191,13 +220,13 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     if (current === p.id) return;
     current = p.id;
     // A project's `cover` (if set) is its hover image; otherwise its first image.
-    const m = p.cover ? { src: p.cover } : p.media.find(x => x.type === 'image' && x.src) || p.media.find(x => x.type === 'image');
+    const m = p.cover ? { src: p.cover } : (p.media || []).find(x => x.type === 'image' && x.src) || (p.media || []).find(x => x.type === 'image');
     peek.replaceChildren(m?.src ? el('img', { src: m.src, alt: '' }) : el('div', { className: 'ph' }, el('span', { textContent: p.title.toUpperCase() })));
   };
   const onMove = e => {
     const head = e.target.closest('.proj__head');
     const proj = head && ALL_WORK.find(p => p.id === head.parentElement.id);
-    if (!proj || head.getAttribute('aria-expanded') === 'true') { peek.classList.remove('is-on'); return; }
+    if (!proj || proj.kind === 'paper' || head.getAttribute('aria-expanded') === 'true') { peek.classList.remove('is-on'); return; }
     show(proj);
     // Sit to the right of the cursor, flipping left near the edge of the window.
     const w = peek.offsetWidth, h = peek.offsetHeight;
@@ -404,16 +433,18 @@ function animateSkills() {
 // ---------- concept matrix ----------
 const nodes = [
   ...TOPICS.map(t => ({ ...t, kind: 'topic' })),
-  ...PROJECTS.map((p, i) => ({ id: p.id, label: `${String(i + 1).padStart(2, '0')} ${p.title}`, kind: 'project' }))
+  ...PROJECTS.map((p, i) => ({ id: p.id, label: `${String(i + 1).padStart(2, '0')} ${p.title}`, kind: 'project' })),
+  // Research entries sit in the matrix as work nodes too, numbered R01, R02…
+  ...RESEARCH.map((p, i) => ({ id: p.id, label: `R${String(i + 1).padStart(2, '0')} ${p.title}`, kind: 'project' }))
 ];
 const links = [
   ...EDGES.map(([source, target]) => ({ source, target, kind: 'topic' })),
-  ...PROJECTS.flatMap(p => p.topics.map(t => ({ source: p.id, target: t, kind: 'project' })))
+  ...ALL_WORK.flatMap(p => p.topics.map(t => ({ source: p.id, target: t, kind: 'project' })))
 ];
 
 // The chain: every selection, opened project and topic chip is a step (see markov.js).
 const chain = createChain({ ids: nodes.map(n => n.id), links, endpoint: CHAIN.endpoint });
-const nodeLabel = id => { const n = nodes.find(m => m.id === id); return n?.kind === 'project' ? PROJECTS.find(p => p.id === id).title : n?.label; };
+const nodeLabel = id => { const n = nodes.find(m => m.id === id); return n?.kind === 'project' ? ALL_WORK.find(p => p.id === id).title : n?.label; };
 // One line of chain stats for the card: the node's pull and where visitors tend to go next.
 const chainLine = id => {
   const w = chain.weight(id), next = chain.likely(id, 2).map(([j]) => nodeLabel(j)).join(', ');
@@ -428,20 +459,20 @@ function showCard(node) {
   chain.record(node.id);
   const close = el('button', { type: 'button', className: 'card__close', ariaLabel: 'Clear selection', textContent: '×', onclick: () => graph.select(null) });
   if (node.kind === 'project') {
-    const p = PROJECTS.find(q => q.id === node.id);
+    const p = ALL_WORK.find(q => q.id === node.id), paper = p.kind === 'paper';
     card.replaceChildren(close,
-      el('p', { className: 'card__kicker', textContent: `Project · ${p.discipline}` }),
+      el('p', { className: 'card__kicker', textContent: `${paper ? 'Research' : 'Project'} · ${p.discipline}` }),
       el('h2', { className: 'card__title', textContent: p.title }),
       el('p', { className: 'card__text', textContent: p.summary }),
       chainLine(p.id),
-      el('button', { type: 'button', className: 'card__go', textContent: 'Open project ↓', onclick: () => openProject(p.id) }));
+      el('button', { type: 'button', className: 'card__go', textContent: paper ? 'Open research ↓' : 'Open project ↓', onclick: () => openProject(p.id) }));
     return;
   }
-  const covering = PROJECTS.filter(p => p.topics.includes(node.id));
+  const covering = ALL_WORK.filter(p => p.topics.includes(node.id));
   card.replaceChildren(close,
     el('p', { className: 'card__kicker', textContent: GROUPS[node.group]?.label || 'Topic' }),
     el('h2', { className: 'card__title', textContent: node.label }),
-    el('p', { className: 'card__text', textContent: covering.length ? `${covering.length} project${covering.length > 1 ? 's' : ''} cover this:` : 'No projects yet.' }),
+    el('p', { className: 'card__text', textContent: covering.length ? `${covering.length} ${covering.length > 1 ? 'entries cover' : 'entry covers'} this:` : 'Nothing here yet.' }),
     el('ul', { className: 'card__list' }, covering.map(p => el('li', {}, el('button', { type: 'button', onclick: () => openProject(p.id) },
       el('span', { textContent: p.title }), el('span', { className: 'card__meta', textContent: `${p.discipline} · ${p.year}` }))))),
     chainLine(node.id));
@@ -456,7 +487,7 @@ graph.setChain(chain);
 $('map-fit').addEventListener('click', () => graph.fit());
 $('map-zoom-in').addEventListener('click', () => graph.zoomBy(1.25));
 $('map-zoom-out').addEventListener('click', () => graph.zoomBy(0.8));
-$('legend').replaceChildren(el('span', {}, el('i', { className: 'is-topic' }), 'Topic'), el('span', {}, el('i', { className: 'is-project' }), 'Project'),
+$('legend').replaceChildren(el('span', {}, el('i', { className: 'is-topic' }), 'Topic'), el('span', {}, el('i', { className: 'is-project' }), 'Project / research'),
   el('span', {}, el('i', { className: 'is-active' }), 'Selected'));
 
 // ---------- cursor: a plain circle that sits exactly on the pointer ----------
