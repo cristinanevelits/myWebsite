@@ -1707,30 +1707,18 @@ export const RESEARCH = [
     "kind": "paper",
     "title": "Pre-Thesis Research",
     "year": "2026",
-    "discipline": "Pre-thesis",
+    "discipline": "Thesis preparation",
     "topics": [
       "research"
     ],
     "specs": [
       [
-        "Course",
-        "Pre-thesis research, SCI-Arc"
-      ],
-      [
-        "Advisor",
-        "To be added"
-      ],
-      [
-        "Term",
-        "To be added"
+        "Format",
+        "Self-guided research"
       ]
     ],
-    "course": "Course description to be added.",
-    "tags": [
-      "Pre-thesis"
-    ],
-    "summaryLabel": "Summary",
-    "summary": "Research in progress. The paper and its summary will be added here.",
+    "summaryLabel": "Description",
+    "summary": "Self-guided. Coming soon.",
     "sections": [],
     "pdfs": []
   },
@@ -1877,7 +1865,7 @@ export const RESEARCH = [
     "abstract": "This paper reads the Westin Bonaventure in Los Angeles as a historicized mask: a building that neither imitates the city nor shuts it out, but reorganizes urban conditions such as density, movement, visibility and encounter into an enclosed interior. Three operations are traced. Through construction, the central concrete core and exposed circulation bring to the surface what Giedion described as the hidden, decisive layer of modern building, yet stage it as spectacle rather than transparency. Through spatial organization, oppositions of mass and glass, void and path, visibility and restriction make the interior legible in Barthes’s semiotic terms, as a city that is read as much as occupied. Through continuity, the building gathers specialized parts into one fragmented, disorienting whole that anticipates Koolhaas’s Junkspace. The paper argues that the Bonaventure marks a shift in which architecture no longer responds to the city but produces it, replacing direct urban experience with a controlled interior representation, and reveals both the power and the cost of that substitution.",
     "wide": true,
     "kind": "paper",
-    "title": "The Historicized Mask: Westin Bonaventure",
+    "title": "The Historicized Mask",
     "year": "2026",
     "discipline": "History + theory",
     "topics": ["research", "structure", "building-systems", "facade"],

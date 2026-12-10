@@ -127,7 +127,7 @@ function renderList(list, items, empty = '') {
     const head = el('button', { className: 'proj__head', type: 'button', id: `head-${p.id}`, ariaExpanded: 'false' },
       el('span', { className: 'proj__num', textContent: num }),
       el('span', { className: 'proj__title', textContent: p.title }),
-      el('span', { className: 'proj__disc', textContent: p.discipline }),
+      el('span', { className: 'proj__disc' }, p.kind === 'paper' ? el('span', { className: 'proj__tag', textContent: 'Research' }) : [], p.discipline),
       el('span', { className: 'proj__year', textContent: p.year }),
       el('span', { className: 'proj__toggle', ariaHidden: 'true' }));
     head.setAttribute('aria-controls', `body-${p.id}`);

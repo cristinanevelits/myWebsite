@@ -304,6 +304,8 @@ body.is-viewing { overflow: hidden; }
   text-decoration: none; font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg); }
 .paper__download:hover { background: var(--fg); color: var(--bg); }
 .paper__download.is-off { border-color: var(--line-2); color: var(--fg-3); pointer-events: none; }
+.proj__tag { display: inline-block; margin-right: 10px; padding: 3px 8px; border: 1px solid var(--line-2); border-radius: 999px; vertical-align: middle;
+  font: 400 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); }
 .paper__text { max-width: 68ch; }
 .paper__course { margin: 0; font-size: 13px; line-height: 1.55; color: var(--fg-2); }
 .paper__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
