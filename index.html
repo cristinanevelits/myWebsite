@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cristina Nevelits</title>
+  <meta name="description" content="Portfolio of Cristina Nevelits: robotic fabrication, computational design, structural systems and embedded prototyping.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230f0f0f'/%3E%3Ccircle cx='5' cy='5' r='2' fill='%237f95e6'/%3E%3Ccircle cx='11' cy='11' r='2' fill='%23d9d7d2'/%3E%3Cpath d='M5 5L11 11' stroke='%23d9d7d2' stroke-width='.8'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/ABCArealMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+
+  <!-- Top bar: name and the three tabs -->
+  <header class="topbar">
+    <a class="brand" href="#projects"><span class="brand__name">Cristina Nevelits</span></a>
+    <!-- On phones the tabs collapse into this drop-down -->
+    <button class="menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="tabs"><span id="menu-label">Projects</span><span class="menu__caret" aria-hidden="true"></span></button>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true">Projects</button>
+      <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false">About</button>
+      <button type="button" role="tab" id="tab-skills" aria-controls="panel-skills" aria-selected="false">Skills</button>
+    </nav>
+  </header>
+
+  <!-- Header on Projects: the concept matrix -->
+  <section class="map" id="map" aria-label="Concept matrix of skills and projects">
+    <canvas id="graph" aria-label="Concept matrix in 3D, turning slowly. Drag to orbit, shift-drag to pan, scroll to zoom, click a node to see the projects that cover it." role="img"></canvas>
+    <div class="map__hud">
+      <p class="map__title">Concept matrix</p>
+      <p class="map__hint">Markov chain · focus shifts towards what visitors are most interested in</p>
+    </div>
+    <div class="map__legend" id="legend" aria-hidden="true"></div>
+    <button class="map__fit" id="map-fit" type="button">Fit</button>
+    <button class="map__scroll" id="map-scroll" type="button">Scroll to projects<span aria-hidden="true">↓</span></button>
+    <aside class="card" id="node-card" hidden aria-live="polite"></aside>
+  </section>
+
+  <!-- Header on About: photo carousel -->
+  <section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Photos" hidden>
+    <div class="carousel__viewport"><div class="carousel__track" id="carousel-track"></div></div>
+    <div class="carousel__ui">
+      <button type="button" id="carousel-prev" aria-label="Previous image">←</button>
+      <button type="button" id="carousel-next" aria-label="Next image">→</button>
+    </div>
+  </section>
+
+  <main id="content">
+    <!-- Projects -->
+    <section class="panel" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
+      <div class="panel__head">
+        <h1 class="panel__title">Projects</h1>
+      </div>
+      <div class="list-head" aria-hidden="true"><span>No.</span><span>Title</span><span>Discipline</span><span>Year</span><span></span></div>
+      <div class="projects" id="project-list"></div>
+    </section>
+
+    <!-- About -->
+    <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden></section>
+
+    <!-- Skills -->
+    <section class="panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+      <div class="panel__head skills__head">
+        <div>
+          <h1 class="panel__title">Skills</h1>
+          <p class="panel__note">Each skill sits on a three-step scale: introduced, proficient, expert.</p>
+        </div>
+        <a class="resume" id="resume-link" href="assets/resume.pdf" download="Cristina_Nevelits_Resume.pdf">Download resume <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="levels" id="skill-levels" aria-label="Filter by level"></div>
+      <div class="skills" id="skills-grid"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© 2026 Cristina Nevelits</span>
+    <span class="foot__contact">Contact <a href="mailto:nevelitsc@gmail.com">nevelitsc@gmail.com</a></span>
+    <span>Los Angeles, CA</span>
+  </footer>
+
+  <!-- Full-screen viewer: one project's images and videos, in order, with captions -->
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <div class="viewer__bar">
+      <span class="viewer__title" id="viewer-title"></span>
+      <span class="viewer__count" id="viewer-count" aria-live="polite"></span>
+      <span class="viewer__nav">
+        <button type="button" id="viewer-prev" aria-label="Previous">↑</button>
+        <button type="button" id="viewer-next" aria-label="Next">↓</button>
+        <button type="button" id="viewer-close" aria-label="Close">Close ×</button>
+      </span>
+    </div>
+    <div class="viewer__track" id="viewer-track"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

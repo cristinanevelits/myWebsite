@@ -1,0 +1,19 @@
+# Cloudflare Worker for the concept matrix's shared Markov-chain counts.
+#
+# One-time setup (needs a free Cloudflare account):
+#   npm install -g wrangler
+#   wrangler login
+#   wrangler kv namespace create CHAIN        # paste the printed id below
+#   wrangler deploy                           # prints the worker URL
+# Then set CHAIN.endpoint in js/data.js to that URL, and ORIGIN below to the site's address.
+
+name = "matrix-chain"
+main = "chain-worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ORIGIN = "*"   # replace with the site's origin, e.g. "https://example.com", once it is live
+
+[[kv_namespaces]]
+binding = "CHAIN"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

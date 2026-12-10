@@ -1,0 +1,438 @@
+import { PERSON, GROUPS, TOPICS, EDGES, PROJECTS, SKILLS, LEVELS, ABOUT, CHAIN } from './data.js';
+import { createGraph } from './graph.js';
+import { createChain } from './markov.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, { dataset, style, ...props } = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  if (dataset) Object.assign(n.dataset, dataset);
+  if (style) n.style.cssText = style;
+  for (const k of kids.flat(Infinity)) if (k != null) n.append(k);
+  return n;
+};
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const topicLabel = id => TOPICS.find(t => t.id === id)?.label || id;
+
+// ---------- top bar tabs ----------
+const TABS = ['projects', 'about', 'skills'];
+function showTab(name, { focus = false } = {}) {
+  for (const t of TABS) {
+    const on = t === name;
+    $(`tab-${t}`).setAttribute('aria-selected', String(on));
+    $(`tab-${t}`).tabIndex = on ? 0 : -1;
+    $(`panel-${t}`).hidden = !on;
+  }
+  // Each tab has its own header: the concept matrix on Projects, a photo carousel on About, none on Skills.
+  $('map').hidden = name !== 'projects';
+  $('carousel').hidden = name !== 'about';
+  name === 'about' ? carousel.start() : carousel.stop();
+  if (name === 'skills') animateSkills();
+  if (name === 'about') typeLead();
+  $('menu-label').textContent = $(`tab-${name}`).textContent;
+  setMenu(false);
+  if (focus) $(`tab-${name}`).focus();
+  history.replaceState(null, '', `#${name}`);
+}
+for (const t of TABS) $(`tab-${t}`).addEventListener('click', () => showTab(t));
+
+// Phones: the tabs live in a drop-down opened from the top bar.
+function setMenu(open) {
+  $('menu-toggle').setAttribute('aria-expanded', String(open));
+  $('tabs').classList.toggle('is-open', open);
+}
+$('menu-toggle').addEventListener('click', e => { e.stopPropagation(); setMenu($('menu-toggle').getAttribute('aria-expanded') !== 'true'); });
+document.addEventListener('click', e => { if (!e.target.closest('#tabs, #menu-toggle')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+// The matrix fills the first screen; this cue leads down to the projects and hides once you scroll.
+$('map-scroll').addEventListener('click', () => $('content').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+const cue = () => $('map-scroll').classList.toggle('is-gone', scrollY > 40);
+addEventListener('scroll', cue, { passive: true });
+cue();
+$('tabs').addEventListener('keydown', e => {
+  const i = TABS.findIndex(t => $(`tab-${t}`).getAttribute('aria-selected') === 'true');
+  if (e.key === 'ArrowRight') showTab(TABS[(i + 1) % TABS.length], { focus: true });
+  if (e.key === 'ArrowLeft') showTab(TABS[(i + TABS.length - 1) % TABS.length], { focus: true });
+});
+
+// ---------- projects (drop-downs: description beside a media grid) ----------
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// One media element: an image, an autoplaying (muted, looping) video, or a placeholder frame.
+function mediaEl(m, { inViewer = false } = {}) {
+  if (m.src && m.type === 'video') {
+    const v = el('video', { src: m.src, muted: true, loop: true, playsInline: true, preload: 'metadata', poster: m.poster || '' });
+    v.autoplay = !reduceMotion;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    if (inViewer) v.controls = true;
+    return v;
+  }
+  if (m.src) return el('img', { src: m.src, alt: m.alt || '', loading: inViewer ? 'eager' : 'lazy', decoding: 'async' });
+  const ph = el('div', { className: `ph${m.type === 'video' ? ' ph--video' : ''}` },
+    el('span', { textContent: `${m.type === 'video' ? 'VIDEO · AUTOPLAY' : 'IMAGE'} ${m.aspect.replace(/\s/g, '')}` }));
+  return ph;
+}
+function tile(p, m, i) {
+  const frame = mediaEl(m);
+  // Grid tiles are cropped to shared shapes so rows line up: 3:4 for single tiles, 3:2 for wide ones
+  // (the same height as a 3:4 neighbour), and the item's own ratio when it spans the full width.
+  // The viewer always shows the whole, uncropped item.
+  frame.style.aspectRatio = p.layout === 'sheets' || m.full ? m.aspect : m.wide ? '3 / 2' : '3 / 4';
+  if (m.pos) frame.style.objectPosition = m.pos;   // which part of a cropped tile stays in view
+  const b = el('button', { type: 'button', className: `tile${m.wide ? ' tile--wide' : ''}${m.full ? ' tile--full' : ''}`,
+    ariaLabel: `Open ${m.type} ${i + 1} of ${p.media.length}`, onclick: () => openViewer(p, i) }, frame);
+  if (m.type === 'video') b.append(el('span', { className: 'tile__badge', textContent: 'Video' }));
+  return b;
+}
+function mediaGrid(p) {
+  // Grouped as the reference does: a label, then a tight grid.
+  const groups = [];
+  p.media.forEach((m, i) => {
+    let g = groups.at(-1);
+    if (!g || g.name !== m.group) groups.push(g = { name: m.group, items: [] });
+    g.items.push([m, i]);
+  });
+  return el('div', { className: 'proj__media' }, groups.map(g => el('section', { className: 'media-group' },
+    el('h3', { className: 'media-group__label', textContent: g.name }),
+    el('div', { className: `grid${p.layout === 'sheets' ? ' grid--sheets' : ''}` }, g.items.map(([m, i]) => tile(p, m, i))))));
+}
+function renderProjects() {
+  const list = $('project-list');
+  list.replaceChildren(...PROJECTS.map((p, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    const head = el('button', { className: 'proj__head', type: 'button', id: `head-${p.id}`, ariaExpanded: 'false' },
+      el('span', { className: 'proj__num', textContent: num }),
+      el('span', { className: 'proj__title', textContent: p.title }),
+      el('span', { className: 'proj__disc', textContent: p.discipline }),
+      el('span', { className: 'proj__year', textContent: p.year }),
+      el('span', { className: 'proj__toggle', ariaHidden: 'true' }));
+    head.setAttribute('aria-controls', `body-${p.id}`);
+    const body = el('div', { className: 'proj__body', id: `body-${p.id}`, hidden: true },
+      el('aside', { className: 'proj__text' },
+        el('p', { className: 'proj__summary', textContent: p.summary }),
+        p.details ? el('p', { className: 'proj__details', textContent: p.details }) : null,
+        el('dl', { className: 'specs' }, p.specs.map(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
+        el('ul', { className: 'chips', ariaLabel: 'Topics' }, p.topics.map(t => el('li', {}, el('button', { type: 'button', className: 'chip', textContent: topicLabel(t), onclick: () => graph.select(t) })))),
+        el('p', { className: 'proj__count', textContent: `${p.media.length} images and videos · click one to view` })),
+      mediaGrid(p));
+    body.setAttribute('role', 'region');
+    body.setAttribute('aria-labelledby', head.id);
+    head.addEventListener('click', () => {
+      const open = head.getAttribute('aria-expanded') !== 'true';
+      setOpen(p.id, open);
+      if (open) chain.record(p.id);
+      if (open) $(p.id).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+    return el('article', { className: 'proj', id: p.id }, head, body);
+  }));
+}
+function setOpen(id, open) {
+  const head = $(`head-${id}`), body = $(`body-${id}`);
+  head.setAttribute('aria-expanded', String(open));
+  body.hidden = !open;
+  head.parentElement.classList.toggle('is-open', open);
+  // Videos play only while their project is open.
+  for (const v of body.querySelectorAll('video')) open && !reduceMotion ? v.play().catch(() => {}) : v.pause();
+}
+function openProject(id) {
+  chain.record(id);
+  showTab('projects');
+  setOpen(id, true);
+  $(id).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+// ---------- hover preview: a project's lead image follows the cursor over its closed row ----------
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const peek = el('div', { className: 'peek', ariaHidden: 'true' });
+  document.body.append(peek);
+  let current = null;
+  const show = p => {
+    if (current === p.id) return;
+    current = p.id;
+    // A project's `cover` (if set) is its hover image; otherwise its first image.
+    const m = p.cover ? { src: p.cover } : p.media.find(x => x.type === 'image' && x.src) || p.media.find(x => x.type === 'image');
+    peek.replaceChildren(m?.src ? el('img', { src: m.src, alt: '' }) : el('div', { className: 'ph' }, el('span', { textContent: p.title.toUpperCase() })));
+  };
+  $('project-list').addEventListener('pointermove', e => {
+    const head = e.target.closest('.proj__head');
+    const proj = head && PROJECTS.find(p => p.id === head.parentElement.id);
+    if (!proj || head.getAttribute('aria-expanded') === 'true') { peek.classList.remove('is-on'); return; }
+    show(proj);
+    // Sit to the right of the cursor, flipping left near the edge of the window.
+    const w = peek.offsetWidth, h = peek.offsetHeight;
+    const x = e.clientX + 24 + w > innerWidth ? e.clientX - 24 - w : e.clientX + 24;
+    peek.style.transform = `translate(${x}px, ${Math.min(e.clientY - h / 2, innerHeight - h - 8)}px)`;
+    peek.classList.add('is-on');
+  });
+  const hide = () => peek.classList.remove('is-on');
+  $('project-list').addEventListener('pointerleave', hide);
+  $('project-list').addEventListener('click', hide);
+  addEventListener('scroll', hide, { passive: true });
+}
+
+// ---------- viewer: one project's media, full screen, in order ----------
+// Each item is a full-height slide with its caption; scroll, swipe or use the arrow keys to move
+// through them. Esc or the close button returns to the grid.
+let viewerFrom = null;
+function openViewer(p, index) {
+  viewerFrom = document.activeElement;
+  const v = $('viewer'), track = $('viewer-track');
+  $('viewer-title').textContent = p.title;
+  track.replaceChildren(...p.media.map((m, i) => {
+    const media = mediaEl(m, { inViewer: true });
+    media.classList.add('slide__media');
+    media.style.aspectRatio = m.aspect;
+    return el('figure', { className: 'slide', dataset: { index: i } },
+      el('div', { className: 'slide__frame' }, media),
+      el('figcaption', { className: 'slide__cap' },
+        el('span', { className: 'slide__num', textContent: `${String(i + 1).padStart(2, '0')} / ${String(p.media.length).padStart(2, '0')} · ${m.group}` }),
+        el('span', { textContent: m.caption })));
+  }));
+  v.hidden = false;
+  document.body.classList.add('is-viewing');
+  const target = track.children[index];
+  track.scrollTo({ top: target.offsetTop, behavior: 'auto' });
+  setCounter(index, p.media.length);
+  observeSlides(p.media.length);
+  $('viewer-close').focus();
+}
+function closeViewer() {
+  const v = $('viewer');
+  if (v.hidden) return;
+  for (const vid of v.querySelectorAll('video')) vid.pause();
+  v.hidden = true;
+  document.body.classList.remove('is-viewing');
+  $('viewer-track').replaceChildren();
+  viewerFrom?.focus();
+}
+const setCounter = (i, n) => { $('viewer-count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`; };
+let slideObserver = null;
+function observeSlides(n) {
+  slideObserver?.disconnect();
+  slideObserver = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const vid = e.target.querySelector('video');
+      if (e.isIntersecting && e.intersectionRatio > 0.6) {
+        setCounter(Number(e.target.dataset.index), n);
+        if (vid && !reduceMotion) vid.play().catch(() => {});
+      } else if (vid) vid.pause();
+    }
+  }, { root: $('viewer-track'), threshold: [0, 0.6, 1] });
+  for (const s of $('viewer-track').children) slideObserver.observe(s);
+}
+function step(dir) {
+  const track = $('viewer-track'), h = track.clientHeight;
+  const i = Math.round(track.scrollTop / h);
+  const next = Math.max(0, Math.min(track.children.length - 1, i + dir));
+  track.scrollTo({ top: track.children[next].offsetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+$('viewer-close').addEventListener('click', closeViewer);
+$('viewer-prev').addEventListener('click', () => step(-1));
+$('viewer-next').addEventListener('click', () => step(1));
+document.addEventListener('keydown', e => {
+  if ($('viewer').hidden) return;
+  if (e.key === 'Escape') closeViewer();
+  if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); step(1); }
+  if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1); }
+});
+
+// ---------- about: text, plus a sidebar of education, experience and training ----------
+function entry(e) {
+  return el('li', { className: 'cv__item' },
+    el('div', { className: 'cv__top' }, el('span', { className: 'cv__title', textContent: e.title }), el('span', { className: 'cv__date', textContent: e.date })),
+    el('p', { className: 'cv__org', textContent: [e.org, e.place].filter(Boolean).join(' · ') }),
+    e.notes?.length ? el('ul', { className: 'cv__notes' }, e.notes.map(n => el('li', { textContent: n }))) : null);
+}
+function renderAbout() {
+  const section = (label, items) => el('section', { className: 'cv__section' },
+    el('h3', { className: 'cv__label', textContent: label }), el('ol', { className: 'cv__list' }, items.map(entry)));
+  $('panel-about').replaceChildren(el('div', { className: 'about' },
+    el('div', { className: 'about__main' },
+      el('p', { className: 'about__lead', id: 'about-lead', ariaLabel: ABOUT.lead },
+        el('span', { className: 'type', ariaHidden: 'true' }, el('span', { className: 'caret', ariaHidden: 'true' }))),
+      el('div', { className: 'about__body' }, ABOUT.paragraphs.map(t => el('p', { textContent: t })))),
+    el('aside', { className: 'cv', ariaLabel: 'Education and experience' },
+      section('Education', ABOUT.education),
+      section('Experience', ABOUT.experience))));
+}
+
+// The lead line types itself out every time About is shown (so on every reload too): a steady pace,
+// each letter appearing at once. All letters are laid out from the start (hidden), so nothing reflows while it
+// types; only the caret moves. The caret is solid while typing and blinks once the line is done.
+let typeTimer = 0;
+function typeLead() {
+  clearTimeout(typeTimer);
+  const lead = $('about-lead'), out = lead.querySelector('.type'), caret = lead.querySelector('.caret');
+  // An ellipsis types as three separate dots, each after a long pause.
+  const chars = [...ABOUT.lead].flatMap(c => (c === '…' ? ['.', '.', '.'] : [c])).map(c => el('span', { className: 'ch', textContent: c }));
+  out.replaceChildren(...chars);
+  if (reduceMotion) { chars.forEach(c => c.classList.add('is-in')); out.append(caret); caret.classList.remove('is-typing'); return; }
+  out.prepend(caret);
+  caret.classList.add('is-typing');
+  let i = 0;
+  const step = () => {
+    chars[i].classList.add('is-in');
+    chars[i].after(caret);
+    i++;
+    const dot = chars[i - 1].textContent === '.' || chars[i]?.textContent === '.';
+    if (i < chars.length) typeTimer = setTimeout(step, dot ? 520 : 170);
+    else caret.classList.remove('is-typing');
+  };
+  typeTimer = setTimeout(step, 600);
+}
+
+// ---------- about header: photo carousel ----------
+const carousel = (() => {
+  // Circular: a copy of the first slide sits after the last. Moving forward from the last slide slides
+  // onto that copy, then jumps (invisibly, without animation) back to the real first slide, so it
+  // always keeps going one step forward. Going back from the first slide does the reverse.
+  const root = $('carousel'), track = $('carousel-track');
+  const items = ABOUT.gallery, N = items.length;
+  const slide = (g, k) => el('figure', { className: 'cslide' },
+    g.src ? el('img', { src: g.src, alt: g.alt || '', loading: k ? 'lazy' : 'eager' })
+          : el('div', { className: 'ph' }, el('span', { textContent: `IMAGE ${String(k + 1).padStart(2, '0')}` })),
+    el('figcaption', { textContent: g.caption }));
+  track.replaceChildren(...items.map(slide), slide(items[0], 0));
+  let p = 0, timer = 0, moving = false;
+  const place = (k, animate) => {
+    track.style.transition = animate ? '' : 'none';
+    track.style.transform = `translateX(${-k * 100}%)`;
+    if (!animate) void track.offsetWidth;   // apply the jump before the next animated move
+    p = k;
+    [...track.children].forEach((c, n) => c.setAttribute('aria-hidden', String(n !== p)));
+  };
+  track.addEventListener('transitionend', e => { if (e.target !== track) return; moving = false; if (p === N) place(0, false); });
+  function step(dir) {
+    if (moving) return;
+    if (dir < 0 && p === 0) place(N, false);
+    moving = !reduceMotion;
+    place(p + dir, true);
+    if (!moving && p === N) place(0, false);
+  }
+  const stop = () => { clearInterval(timer); timer = 0; };
+  const start = () => { stop(); if (p === N) place(0, false); moving = false; if (!reduceMotion) timer = setInterval(() => step(1), 4000); };
+  const restart = () => { if (timer) start(); };
+  $('carousel-prev').addEventListener('click', () => { step(-1); restart(); });
+  $('carousel-next').addEventListener('click', () => { step(1); restart(); });
+  root.addEventListener('pointerenter', stop);
+  root.addEventListener('pointerleave', () => { if (!root.hidden) start(); });
+  place(0, false);
+  return { start, stop };
+})();
+
+// ---------- skills: a level matrix ----------
+// Each skill is a row of three cells (introduced, proficient, expert) that light up to its level.
+// The three counters at the top filter by minimum level.
+let minLevel = 1;
+function renderSkills() {
+  const all = SKILLS.flatMap(g => g.items);
+  const count = l => all.filter(([, lv]) => lv >= l).length;
+  $('skill-levels').replaceChildren(...LEVELS.map((name, k) => el('button', { type: 'button', className: 'lvl', dataset: { level: k + 1 },
+    ariaPressed: String(k + 1 === minLevel), onclick: () => { minLevel = k + 1; applyFilter(); } },
+    el('span', { className: 'lvl__num', textContent: String(count(k + 1)).padStart(2, '0') }),
+    el('span', { className: 'lvl__name', textContent: k < 2 ? `${name} +` : name }),
+    el('span', { className: 'lvl__bar' }, [1, 2, 3].map(c => el('i', { className: c <= k + 1 ? 'is-on' : '' }))))));
+  let n = 0;
+  $('skills-grid').replaceChildren(...SKILLS.map((g, gi) => el('section', { className: 'sk-group' },
+    el('header', { className: 'sk-group__head' },
+      el('span', { className: 'sk-group__idx', textContent: String(gi + 1).padStart(2, '0') }),
+      el('h3', { textContent: g.group }),
+      el('span', { className: 'sk-group__count', textContent: `${g.items.length}` })),
+    el('ul', { className: 'sk-list' }, [...g.items].sort((a, b) => b[1] - a[1]).map(([name, level]) =>   // expert, proficient, introduced
+      el('li', { className: 'sk', dataset: { level }, style: `--i:${n++}` },
+      el('span', { className: 'sk__name', textContent: name }),
+      el('span', { className: 'sk__cells', role: 'meter', ariaValueMin: 1, ariaValueMax: 3, ariaValueNow: level, ariaValueText: LEVELS[level - 1], ariaLabel: name },
+        [1, 2, 3].map(c => el('i', { className: c <= level ? 'is-on' : '', title: LEVELS[c - 1] }))),
+      el('span', { className: 'sk__level', textContent: LEVELS[level - 1] })))))));
+  applyFilter();
+}
+function applyFilter() {
+  for (const b of document.querySelectorAll('.lvl')) b.setAttribute('aria-pressed', String(Number(b.dataset.level) === minLevel));
+  for (const r of document.querySelectorAll('.sk')) r.hidden = Number(r.dataset.level) < minLevel;
+  for (const g of document.querySelectorAll('.sk-group')) g.hidden = ![...g.querySelectorAll('.sk')].some(r => !r.hidden);
+}
+// Cells light up in a quick cascade each time the tab opens.
+function animateSkills() {
+  const grid = $('skills-grid');
+  grid.classList.remove('is-in');
+  void grid.offsetWidth;
+  grid.classList.add('is-in');
+}
+
+// ---------- concept matrix ----------
+const nodes = [
+  ...TOPICS.map(t => ({ ...t, kind: 'topic' })),
+  ...PROJECTS.map((p, i) => ({ id: p.id, label: `${String(i + 1).padStart(2, '0')} ${p.title}`, kind: 'project' }))
+];
+const links = [
+  ...EDGES.map(([source, target]) => ({ source, target, kind: 'topic' })),
+  ...PROJECTS.flatMap(p => p.topics.map(t => ({ source: p.id, target: t, kind: 'project' })))
+];
+
+// The chain: every selection, opened project and topic chip is a step (see markov.js).
+const chain = createChain({ ids: nodes.map(n => n.id), links, endpoint: CHAIN.endpoint });
+const nodeLabel = id => { const n = nodes.find(m => m.id === id); return n?.kind === 'project' ? PROJECTS.find(p => p.id === id).title : n?.label; };
+// One line of chain stats for the card: the node's pull and where visitors tend to go next.
+const chainLine = id => {
+  const w = chain.weight(id), next = chain.likely(id, 2).map(([j]) => nodeLabel(j)).join(', ');
+  return el('p', { className: 'card__chain' },
+    el('span', { textContent: `Pull ${w.toFixed(1)}× average` }), el('span', { textContent: `Next: ${next}` }));
+};
+
+function showCard(node) {
+  const card = $('node-card');
+  card.hidden = !node;
+  if (!node) return;
+  chain.record(node.id);
+  const close = el('button', { type: 'button', className: 'card__close', ariaLabel: 'Clear selection', textContent: '×', onclick: () => graph.select(null) });
+  if (node.kind === 'project') {
+    const p = PROJECTS.find(q => q.id === node.id);
+    card.replaceChildren(close,
+      el('p', { className: 'card__kicker', textContent: `Project · ${p.discipline}` }),
+      el('h2', { className: 'card__title', textContent: p.title }),
+      el('p', { className: 'card__text', textContent: p.summary }),
+      chainLine(p.id),
+      el('button', { type: 'button', className: 'card__go', textContent: 'Open project ↓', onclick: () => openProject(p.id) }));
+    return;
+  }
+  const covering = PROJECTS.filter(p => p.topics.includes(node.id));
+  card.replaceChildren(close,
+    el('p', { className: 'card__kicker', textContent: GROUPS[node.group]?.label || 'Topic' }),
+    el('h2', { className: 'card__title', textContent: node.label }),
+    el('p', { className: 'card__text', textContent: covering.length ? `${covering.length} project${covering.length > 1 ? 's' : ''} cover this:` : 'No projects yet.' }),
+    el('ul', { className: 'card__list' }, covering.map(p => el('li', {}, el('button', { type: 'button', onclick: () => openProject(p.id) },
+      el('span', { textContent: p.title }), el('span', { className: 'card__meta', textContent: `${p.discipline} · ${p.year}` }))))),
+    chainLine(node.id));
+}
+const graph = createGraph($('graph'), {
+  nodes, links,
+  // Nodes are white; a grabbed or selected node is blue.
+  colors: { bg: css('--bg'), node: '#ffffff', active: css('--accent'), label: css('--fg-2'), link: '#8a8a8a', linkLit: css('--accent'), font: '"Areal Mono", ui-monospace, monospace' },
+  onSelect: showCard
+});
+graph.setChain(chain);
+$('map-fit').addEventListener('click', () => graph.fit());
+$('legend').replaceChildren(el('span', {}, el('i', { className: 'is-topic' }), 'Topic'), el('span', {}, el('i', { className: 'is-project' }), 'Project'),
+  el('span', {}, el('i', { className: 'is-active' }), 'Selected'));
+
+// ---------- cursor: a plain circle that sits exactly on the pointer ----------
+// No growing, labels or lag. Mouse and trackpad only; touch keeps the native behaviour.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const dot = el('div', { className: 'cursor', ariaHidden: 'true' });
+  document.body.append(dot);
+  document.documentElement.classList.add('has-cursor');
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    dot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    dot.classList.add('is-on');
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => dot.classList.remove('is-on'));
+}
+
+// ---------- start ----------
+document.title = PERSON.name;
+$('resume-link').href = PERSON.resume;
+renderProjects();
+renderAbout();
+renderSkills();
+const start = location.hash.slice(1);
+showTab(TABS.includes(start) ? start : 'projects');
