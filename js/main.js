@@ -76,7 +76,7 @@ function tile(p, m, i) {
   // Grid tiles are cropped to shared shapes so rows line up: 3:4 for single tiles, 3:2 for wide ones
   // (the same height as a 3:4 neighbour), and the item's own ratio when it spans the full width.
   // The viewer always shows the whole, uncropped item.
-  frame.style.aspectRatio = p.layout === 'sheets' || m.full ? m.aspect : m.wide ? '3 / 2' : '3 / 4';
+  frame.style.aspectRatio = p.layout === 'sheets' || m.full || m.native ? m.aspect : m.wide ? '3 / 2' : '3 / 4';   // native: keep the item's own frame
   if (m.pos) frame.style.objectPosition = m.pos;   // which part of a cropped tile stays in view
   const b = el('button', { type: 'button', className: `tile${m.wide ? ' tile--wide' : ''}${m.full ? ' tile--full' : ''}`,
     ariaLabel: `Open ${m.type} ${i + 1} of ${p.media.length}`, onclick: () => openViewer(p, i) }, frame);
@@ -109,7 +109,8 @@ function renderProjects() {
     const body = el('div', { className: 'proj__body', id: `body-${p.id}`, hidden: true },
       el('aside', { className: 'proj__text' },
         el('p', { className: 'proj__summary', textContent: p.summary }),
-        p.details ? el('p', { className: 'proj__details', textContent: p.details }) : null,
+        // details may be one paragraph or a list of paragraphs
+        [].concat(p.details || []).map(t => el('p', { className: 'proj__details', textContent: t })),
         el('dl', { className: 'specs' }, p.specs.map(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
         el('ul', { className: 'chips', ariaLabel: 'Topics' }, p.topics.map(t => el('li', {}, el('button', { type: 'button', className: 'chip', textContent: topicLabel(t), onclick: () => graph.select(t) })))),
         el('p', { className: 'proj__count', textContent: `${p.media.length} images and videos · click one to view` })),
