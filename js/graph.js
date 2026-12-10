@@ -159,6 +159,8 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0.06em';
     ctx.textAlign = 'center';
     const circles = [];
+    // Smaller screens get a softer glow: full at 1000px wide and up, easing to 60% at phone width.
+    const glow = Math.min(1, Math.max(0.6, 0.6 + 0.4 * (W - 400) / 600));
     for (const n of order) {
       const p = P.get(n.id), d = depth(p.z), r = radius(n) * (0.55 + 0.6 * d) * Math.sqrt(view.zoom);
       const dim = near && !near.has(n.id);
@@ -168,7 +170,7 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
       // A wide, dispersed halo (a faint radial gradient several radii out), then a light tight glow
       // on the node itself. Nearer nodes glow a little more; dimmed ones not at all.
       if (!dim) {
-        const R = r * 7 + 10, rgb = blue ? '127, 149, 230' : '255, 255, 255', k = 0.1 + 0.12 * d;
+        const R = (r * 7 + 10) * (0.75 + 0.25 * glow), rgb = blue ? '127, 149, 230' : '255, 255, 255', k = (0.1 + 0.12 * d) * glow;
         const g = ctx.createRadialGradient(p.sx, p.sy, r * 0.5, p.sx, p.sy, R);
         g.addColorStop(0, `rgba(${rgb}, ${k})`);
         g.addColorStop(0.35, `rgba(${rgb}, ${k * 0.35})`);
@@ -178,7 +180,7 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
         ctx.fillStyle = blue ? colors.active : colors.node;
       }
       ctx.shadowColor = blue ? colors.active : 'rgba(255, 255, 255, 0.6)';
-      ctx.shadowBlur = dim ? 0 : 6 * Math.sqrt(view.zoom);
+      ctx.shadowBlur = dim ? 0 : 6 * glow * Math.sqrt(view.zoom);
       ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0;
       if (blue) { ctx.globalAlpha = 1; ctx.strokeStyle = colors.active; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.sx, p.sy, r + 4, 0, Math.PI * 2); ctx.stroke(); }
