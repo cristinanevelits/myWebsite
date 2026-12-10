@@ -44,6 +44,14 @@ function showSub(name) {
   }
 }
 $('sub-projects').addEventListener('click', () => showSub('projects'));
+
+// Clicking the name returns to the start: the full-screen concept matrix on Projects + Research.
+document.querySelector('.brand').addEventListener('click', e => {
+  e.preventDefault();
+  showTab('projects');
+  showSub('projects');
+  scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+});
 $('sub-research').addEventListener('click', () => showSub('research'));
 
 // Phones: the tabs live in a drop-down opened from the top bar.
