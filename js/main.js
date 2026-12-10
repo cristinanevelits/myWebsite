@@ -1,4 +1,5 @@
-import { PERSON, GROUPS, TOPICS, EDGES, PROJECTS, SKILLS, LEVELS, ABOUT, CHAIN } from './data.js';
+import { PERSON, GROUPS, TOPICS, EDGES, PROJECTS, RESEARCH, SKILLS, LEVELS, ABOUT, CHAIN } from './data.js';
+const ALL_WORK = [...PROJECTS, ...RESEARCH];
 import { createGraph } from './graph.js';
 import { createChain } from './markov.js';
 
@@ -35,6 +36,16 @@ function showTab(name, { focus = false } = {}) {
 }
 for (const t of TABS) $(`tab-${t}`).addEventListener('click', () => showTab(t));
 
+// Sub-tabs inside Projects + Research
+function showSub(name) {
+  for (const n of ['projects', 'research']) {
+    $(`sub-${n}`).setAttribute('aria-selected', String(n === name));
+    $(`list-${n}`).hidden = n !== name;
+  }
+}
+$('sub-projects').addEventListener('click', () => showSub('projects'));
+$('sub-research').addEventListener('click', () => showSub('research'));
+
 // Phones: the tabs live in a drop-down opened from the top bar.
 function setMenu(open) {
   $('menu-toggle').setAttribute('aria-expanded', String(open));
@@ -56,7 +67,8 @@ $('tabs').addEventListener('keydown', e => {
 });
 
 // ---------- projects (drop-downs: description beside a media grid) ----------
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion runs the same on every device (iOS Reduce Motion included), as the site's design relies on it.
+const reduceMotion = false;
 // One media element: an image, an autoplaying (muted, looping) video, or a placeholder frame.
 function mediaEl(m, { inViewer = false } = {}) {
   if (m.src && m.type === 'video') {
@@ -95,9 +107,14 @@ function mediaGrid(p) {
     el('h3', { className: 'media-group__label', textContent: g.name }),
     el('div', { className: `grid${p.layout === 'sheets' ? ' grid--sheets' : ''}` }, g.items.map(([m, i]) => tile(p, m, i))))));
 }
+// Projects and research share one list renderer; each goes into its own sub-tab.
 function renderProjects() {
-  const list = $('project-list');
-  list.replaceChildren(...PROJECTS.map((p, i) => {
+  renderList($('project-list'), PROJECTS);
+  renderList($('research-list'), RESEARCH, 'Research entries will be added here.');
+}
+function renderList(list, items, empty = '') {
+  if (!items.length) { list.replaceChildren(el('p', { className: 'list-empty', textContent: empty })); return; }
+  list.replaceChildren(...items.map((p, i) => {
     const num = String(i + 1).padStart(2, '0');
     const head = el('button', { className: 'proj__head', type: 'button', id: `head-${p.id}`, ariaExpanded: 'false' },
       el('span', { className: 'proj__num', textContent: num }),
@@ -108,10 +125,11 @@ function renderProjects() {
     head.setAttribute('aria-controls', `body-${p.id}`);
     const body = el('div', { className: 'proj__body', id: `body-${p.id}`, hidden: true },
       el('aside', { className: 'proj__text' },
+        el('h2', { className: 'proj__name', textContent: p.title }),
+        el('dl', { className: 'specs' }, p.specs.map(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
         el('p', { className: 'proj__summary', textContent: p.summary }),
         // details may be one paragraph or a list of paragraphs
         [].concat(p.details || []).map(t => el('p', { className: 'proj__details', textContent: t })),
-        el('dl', { className: 'specs' }, p.specs.map(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])),
         el('ul', { className: 'chips', ariaLabel: 'Topics' }, p.topics.map(t => el('li', {}, el('button', { type: 'button', className: 'chip', textContent: topicLabel(t), onclick: () => graph.select(t) })))),
         el('p', { className: 'proj__count', textContent: `${p.media.length} images and videos · click one to view` })),
       mediaGrid(p));
@@ -137,6 +155,7 @@ function setOpen(id, open) {
 function openProject(id) {
   chain.record(id);
   showTab('projects');
+  showSub(RESEARCH.some(r => r.id === id) ? 'research' : 'projects');
   setOpen(id, true);
   $(id).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 }
@@ -153,9 +172,9 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     const m = p.cover ? { src: p.cover } : p.media.find(x => x.type === 'image' && x.src) || p.media.find(x => x.type === 'image');
     peek.replaceChildren(m?.src ? el('img', { src: m.src, alt: '' }) : el('div', { className: 'ph' }, el('span', { textContent: p.title.toUpperCase() })));
   };
-  $('project-list').addEventListener('pointermove', e => {
+  const onMove = e => {
     const head = e.target.closest('.proj__head');
-    const proj = head && PROJECTS.find(p => p.id === head.parentElement.id);
+    const proj = head && ALL_WORK.find(p => p.id === head.parentElement.id);
     if (!proj || head.getAttribute('aria-expanded') === 'true') { peek.classList.remove('is-on'); return; }
     show(proj);
     // Sit to the right of the cursor, flipping left near the edge of the window.
@@ -163,10 +182,13 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     const x = e.clientX + 24 + w > innerWidth ? e.clientX - 24 - w : e.clientX + 24;
     peek.style.transform = `translate(${x}px, ${Math.min(e.clientY - h / 2, innerHeight - h - 8)}px)`;
     peek.classList.add('is-on');
-  });
+  };
   const hide = () => peek.classList.remove('is-on');
-  $('project-list').addEventListener('pointerleave', hide);
-  $('project-list').addEventListener('click', hide);
+  for (const id of ['project-list', 'research-list']) {
+    $(id).addEventListener('pointermove', onMove);
+    $(id).addEventListener('pointerleave', hide);
+    $(id).addEventListener('click', hide);
+  }
   addEventListener('scroll', hide, { passive: true });
 }
 
@@ -289,7 +311,7 @@ const carousel = (() => {
   const root = $('carousel'), track = $('carousel-track');
   const items = ABOUT.gallery, N = items.length;
   const slide = (g, k) => el('figure', { className: 'cslide' },
-    g.src ? el('img', { src: g.src, alt: g.alt || '', loading: k ? 'lazy' : 'eager' })
+    g.src ? el('img', { src: g.src, alt: g.alt || '', loading: k ? 'lazy' : 'eager', style: g.fit === 'contain' ? `object-fit:contain;background:${g.bg || '#000'}` : '' })
           : el('div', { className: 'ph' }, el('span', { textContent: `IMAGE ${String(k + 1).padStart(2, '0')}` })),
     el('figcaption', { textContent: g.caption }));
   track.replaceChildren(...items.map(slide), slide(items[0], 0));
@@ -310,12 +332,11 @@ const carousel = (() => {
     if (!moving && p === N) place(0, false);
   }
   const stop = () => { clearInterval(timer); timer = 0; };
+  // A steady 4 s per image from the moment About opens (no pause on hover, so the first slide isn't held).
   const start = () => { stop(); if (p === N) place(0, false); moving = false; if (!reduceMotion) timer = setInterval(() => step(1), 4000); };
   const restart = () => { if (timer) start(); };
   $('carousel-prev').addEventListener('click', () => { step(-1); restart(); });
   $('carousel-next').addEventListener('click', () => { step(1); restart(); });
-  root.addEventListener('pointerenter', stop);
-  root.addEventListener('pointerleave', () => { if (!root.hidden) start(); });
   place(0, false);
   return { start, stop };
 })();
@@ -412,6 +433,8 @@ const graph = createGraph($('graph'), {
 });
 graph.setChain(chain);
 $('map-fit').addEventListener('click', () => graph.fit());
+$('map-zoom-in').addEventListener('click', () => graph.zoomBy(1.25));
+$('map-zoom-out').addEventListener('click', () => graph.zoomBy(0.8));
 $('legend').replaceChildren(el('span', {}, el('i', { className: 'is-topic' }), 'Topic'), el('span', {}, el('i', { className: 'is-project' }), 'Project'),
   el('span', {}, el('i', { className: 'is-active' }), 'Selected'));
 

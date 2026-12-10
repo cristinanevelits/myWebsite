@@ -10,7 +10,8 @@
 
 export function createGraph(canvas, { nodes, links, colors, onSelect }) {
   const ctx = canvas.getContext('2d');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Motion runs the same on every device (iOS Reduce Motion included), as the site's design relies on it.
+  const reduceMotion = false;
   const byId = new Map(nodes.map(n => [n.id, n]));
   const adj = new Map(nodes.map(n => [n.id, new Set()]));
   for (const l of links) { adj.get(l.source).add(l.target); adj.get(l.target).add(l.source); }
@@ -337,10 +338,18 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('pointerleave', () => { if (!drag) hover = null; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
+  // Zoom only on ctrl/⌘ + scroll or a trackpad pinch (browsers report pinch as wheel + ctrlKey);
+  // a plain scroll passes through so the page keeps scrolling.
+  const zoomTo = z => { view.zoom = Math.max(0.4, Math.min(4, z)); };
   canvas.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
-    view.zoom = Math.max(0.4, Math.min(4, view.zoom * Math.exp(-e.deltaY * 0.0015)));
+    zoomTo(view.zoom * Math.exp(-e.deltaY * (e.ctrlKey && !e.metaKey ? 0.01 : 0.0015)));
   }, { passive: false });
+  // Safari reports trackpad pinches as gesture events instead.
+  let gestureZoom = 1;
+  canvas.addEventListener('gesturestart', e => { e.preventDefault(); gestureZoom = view.zoom; });
+  canvas.addEventListener('gesturechange', e => { e.preventDefault(); zoomTo(gestureZoom * e.scale); });
   canvas.addEventListener('dblclick', fit);
 
   if (saved) {
@@ -381,6 +390,7 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
       }
     },
     fit,
+    zoomBy(f) { zoomTo(view.zoom * f); },
     destroy() { cancelAnimationFrame(raf); }
   };
 }

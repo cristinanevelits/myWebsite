@@ -87,9 +87,10 @@ a { color: inherit; }
 .map__legend i.is-topic { background: #fff; }
 .map__legend i.is-project { background: #fff; width: 5px; height: 5px; }
 .map__legend i.is-active { background: var(--accent); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--accent); }
-.map__fit { position: absolute; right: var(--gutter); bottom: 12px; border: 1px solid var(--line-2); background: var(--bg-2); border-radius: 999px;
-  padding: 4px 10px; font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-2); cursor: pointer; }
-.map__fit:hover { color: var(--fg); }
+.map__zoom { position: absolute; right: var(--gutter); bottom: 12px; display: flex; gap: 6px; }
+.map__zoom button { border: 1px solid var(--line-2); background: var(--bg-2); border-radius: 999px; padding: 5px 11px; cursor: pointer;
+  font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); min-width: 30px; }
+.map__zoom button:hover { color: var(--fg); }
 
 .card {
   position: absolute; right: var(--gutter); top: 18px; width: min(320px, calc(100% - 2 * var(--gutter)));
@@ -145,7 +146,17 @@ main { padding: 0 var(--gutter); }
 .peek > img, .peek > .ph { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .proj__body { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 40px; padding: 8px 0 56px 72px; }
 /* Description stays beside the grid while it scrolls. */
-.proj__text { position: sticky; top: calc(var(--top-h) + 20px); align-self: start; }
+.proj__text { position: sticky; top: calc(var(--top-h) + 20px); align-self: start;
+  /* the text column scrolls on its own, so long descriptions never wait on the image grid */
+  max-height: calc(100vh - var(--top-h) - 40px); overflow-y: auto; overscroll-behavior: contain; padding-right: 8px;
+  scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.proj__name { margin: 0 0 12px; font: 500 15px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--fg); }
+.subtabs { display: flex; gap: 4px; }
+.subtab { border: 1px solid var(--line-2); background: none; cursor: pointer; padding: 7px 14px; border-radius: 999px;
+  font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+.subtab:hover { color: var(--fg); }
+.subtab[aria-selected="true"] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+.list-empty { margin: 0; padding: 28px 0; border-bottom: 1px solid var(--line); font: 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-3); }
 .proj__summary { margin: 0 0 14px; font-size: 15px; color: var(--fg); }
 .proj__details { margin: 0 0 18px; font-size: 14px; color: var(--fg-2); }
 .proj__count { margin: 18px 0 0; font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); }
@@ -286,7 +297,7 @@ body.is-viewing { overflow: hidden; }
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {
   /* Tabs become a drop-down under the top bar. */
-  .menu { display: inline-flex; }
+  .menu { display: inline-flex; white-space: nowrap; }
   .tabs { display: none; position: absolute; top: calc(var(--top-h) - 4px); right: var(--gutter); flex-direction: column; gap: 2px; min-width: 160px;
     padding: 6px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 14px; }
   .tabs.is-open { display: flex; }
@@ -299,8 +310,10 @@ body.is-viewing { overflow: hidden; }
   .proj__disc, .proj__year { grid-column: 2; }
   .proj__toggle { grid-column: 3; grid-row: 1; }
   .proj__body { grid-template-columns: 1fr; padding-left: 0; gap: 20px; }
-  .proj__text { position: static; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proj__text { position: static; max-height: none; overflow: visible; }
+  /* Phones: one column so pairs and singles never leave gaps; every tile spans the width. */
+  .grid, .grid--sheets { grid-template-columns: minmax(0, 1fr); }
+  .tile--wide, .tile--full { grid-column: auto; }
   .slide { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
   .slide__cap { align-self: start; }
   .viewer__count { display: none; }
@@ -318,4 +331,3 @@ body.is-viewing { overflow: hidden; }
   mix-blend-mode: difference; pointer-events: none; opacity: 0; }
 .cursor.is-on { opacity: 1; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

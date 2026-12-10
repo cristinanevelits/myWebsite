@@ -18,7 +18,7 @@
     <!-- On phones the tabs collapse into this drop-down -->
     <button class="menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="tabs"><span id="menu-label">Projects</span><span class="menu__caret" aria-hidden="true"></span></button>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
-      <button type="button" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true">Projects</button>
+      <button type="button" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true">Projects + Research</button>
       <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false">About</button>
       <button type="button" role="tab" id="tab-skills" aria-controls="panel-skills" aria-selected="false">Skills</button>
     </nav>
@@ -26,13 +26,17 @@
 
   <!-- Header on Projects: the concept matrix -->
   <section class="map" id="map" aria-label="Concept matrix of skills and projects">
-    <canvas id="graph" aria-label="Concept matrix in 3D, turning slowly. Drag to orbit, shift-drag to pan, scroll to zoom, click a node to see the projects that cover it." role="img"></canvas>
+    <canvas id="graph" aria-label="Concept matrix in 3D, turning slowly. Drag to orbit, shift-drag to pan, pinch, ctrl-scroll or the plus and minus buttons to zoom, click a node to see the projects that cover it." role="img"></canvas>
     <div class="map__hud">
       <p class="map__title">Concept matrix</p>
       <p class="map__hint">Markov chain · focus shifts towards what visitors are most interested in</p>
     </div>
     <div class="map__legend" id="legend" aria-hidden="true"></div>
-    <button class="map__fit" id="map-fit" type="button">Fit</button>
+    <div class="map__zoom">
+      <button type="button" id="map-zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="map-zoom-in" aria-label="Zoom in">+</button>
+      <button class="map__fit" id="map-fit" type="button">Fit</button>
+    </div>
     <button class="map__scroll" id="map-scroll" type="button">Scroll to projects<span aria-hidden="true">↓</span></button>
     <aside class="card" id="node-card" hidden aria-live="polite"></aside>
   </section>
@@ -50,10 +54,20 @@
     <!-- Projects -->
     <section class="panel" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
       <div class="panel__head">
-        <h1 class="panel__title">Projects</h1>
+        <!-- Sub-tabs: Projects | Research -->
+        <div class="subtabs" role="tablist" aria-label="Projects and research">
+          <button type="button" role="tab" class="subtab" id="sub-projects" aria-selected="true" aria-controls="list-projects">Projects</button>
+          <button type="button" role="tab" class="subtab" id="sub-research" aria-selected="false" aria-controls="list-research">Research</button>
+        </div>
       </div>
-      <div class="list-head" aria-hidden="true"><span>No.</span><span>Title</span><span>Discipline</span><span>Year</span><span></span></div>
-      <div class="projects" id="project-list"></div>
+      <div id="list-projects" role="tabpanel" aria-labelledby="sub-projects">
+        <div class="list-head" aria-hidden="true"><span>No.</span><span>Title</span><span>Discipline</span><span>Year</span><span></span></div>
+        <div class="projects" id="project-list"></div>
+      </div>
+      <div id="list-research" role="tabpanel" aria-labelledby="sub-research" hidden>
+        <div class="list-head" aria-hidden="true"><span>No.</span><span>Title</span><span>Field</span><span>Year</span><span></span></div>
+        <div class="projects" id="research-list"></div>
+      </div>
     </section>
 
     <!-- About -->
