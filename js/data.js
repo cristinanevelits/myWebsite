@@ -48,6 +48,7 @@ export const TOPICS = [
   { id: 'electronics', label: 'Electronics', group: 'electronics' },
   { id: 'sensing', label: 'Sensing + haptics', group: 'electronics' },
   { id: 'control', label: 'Control systems', group: 'electronics' },
+  { id: 'cybernetics', label: 'Cybernetics', group: 'electronics' },
 
   { id: 'cad', label: 'CAD + documentation', group: 'representation' },
   { id: 'drawings', label: 'Technical drawings', group: 'representation' },
@@ -58,6 +59,8 @@ export const TOPICS = [
 
 // Topic-to-topic links (the map's skeleton).
 export const EDGES = [
+  // Cybernetics: feedback between a system, its sensing and its control
+  ['cybernetics', 'control'], ['cybernetics', 'sensing'],
   // Fabrication
   ['robotic-fab', 'toolpaths'], ['robotic-fab', 'clay-printing'], ['robotic-fab', 'isf'], ['isf', 'toolpaths'], ['robotic-fab', 'dfm'], ['toolpaths', 'grasshopper'],
   ['clay-printing', 'material'], ['material', 'dfm'], ['parametric', 'grasshopper'], ['parametric', 'facade'],
@@ -102,7 +105,7 @@ const media = (id, list) => list.map(([file, type, aspect, group, caption, extra
   poster: type === 'video' ? `assets/projects/${id}/${file.replace(/\.mp4$/, '-poster.jpg')}` : null
 }));
 
-export const PROJECTS = [
+const ALL_PROJECTS = [
   {
     id: "p01",
     title: "Architectural Technologies Pt. 1",
@@ -136,6 +139,7 @@ export const PROJECTS = [
         "MS Architectural Intelligence Studio, Embodied (DS1711/DS4000), SCI-Arc",
       ],
       ["Instructor", "M. Casey Rehm"],
+      ["Advisors", "Garrett Santos, Paul Sutherlin (Nike Innovation); Michael Boldt (robotic fabrication)"],
       [
         "Fabrication",
         "ABB industrial robot, single-point incremental forming tool, aluminium sheet in a clamping frame",
@@ -146,7 +150,7 @@ export const PROJECTS = [
       ],
       ["Team", "Independent"],
     ],
-    cover: "assets/projects/p01/robot-overview.jpg", // second image in Robotic forming: the ABB arm over the frame
+    cover: "assets/projects/p01/wearable-xray.jpg", // hover image: the inverted see-through wearable
     media: media("p01", [
       [
         "forming-ribs.mp4",
@@ -157,19 +161,12 @@ export const PROJECTS = [
         { full: true },
       ],
       [
-        "wearable-side.jpg",
+        "wearable-xray.jpg",
         "image",
-        "4 / 3",
+        "2400 / 1552",
         "Wearable",
-        "The wearable prototype held in the hand: 3D-printed shell around the electronics.",
-        { wide: true },
-      ],
-      [
-        "wearable-open.jpg",
-        "image",
-        "4 / 3",
-        "Wearable",
-        "The prototype from the other side, showing the sensor, drivers and wiring.",
+        "See-through view of the wearable in the hand: the boards, sensor and wiring inside the shell, and the jewelry-like discs that cover it.",
+        { full: true },
       ],
       [
         "wiring-breadboard.jpg",
@@ -218,6 +215,22 @@ export const PROJECTS = [
         "The ABB arm over the clamping frame.",
       ],
       [
+        "forming-facets.mp4",
+        "video",
+        "16 / 9",
+        "Robotic forming",
+        "Forming the faceted panel: the tool steps down across the diamond facets, with a band of ribs already formed beside it.",
+        { wide: true },
+      ],
+      [
+        "forming-panel-wide.jpg",
+        "image",
+        "4 / 3",
+        "Robotic forming",
+        "The arm over a panel mid-forming: two rows of stepped ribs and the diamond facets taking shape in the clamped sheet.",
+        { wide: true },
+      ],
+      [
         "panel-finished.jpg",
         "image",
         "4 / 3",
@@ -241,18 +254,34 @@ export const PROJECTS = [
         "A deep facet, with the toolpath lines visible across the formed surface.",
       ],
       [
-        "app-interface.mp4",
-        "video",
-        "1920 / 1106",
-        "CLT building app",
-        "The CLT building app: the generated building (seed 24) with its roof garden, layer toggles and live readouts.",
+        "site-scan-stylized.jpg",
+        "image",
+        "16 / 9",
+        "Site LiDAR pointcloud + CLT structural app",
+        "The LiDAR scan of the site, stylized, with the building plot outlined at its centre.",
         { full: true },
+      ],
+      [
+        "site-scan-axon.jpg",
+        "image",
+        "16 / 9",
+        "Site LiDAR pointcloud + CLT structural app",
+        "The LiDAR point cloud of the site, the spatial reference the app generates the massing within.",
+        { full: true },
+      ],
+      [
+        "site-scan-plan.jpg",
+        "image",
+        "16 / 9",
+        "Site LiDAR pointcloud + CLT structural app",
+        "The same scan in plan: the street, the courtyard lawn and the surrounding buildings.",
+        { wide: true },
       ],
       [
         "app-model.mp4",
         "video",
         "1400 / 1024",
-        "CLT building app",
+        "Site LiDAR pointcloud + CLT structural app",
         "Orbiting the generated model: disc-shaped floor openings, stair cores, CLT floor plates and the column grid below.",
         { full: true },
       ],
@@ -412,7 +441,7 @@ export const PROJECTS = [
       ["Team", "Group of 4"],
       ["Building", "Type II-A · 4 storeys + basement · 46,601 sq ft · 52 ft"],
     ],
-    cover: "assets/projects/p02/cover-long-section.jpg", // A-4.1 Longitudinal Building Section, drawing only
+    cover: "assets/projects/p02/cover-facade-system.jpg", // A-5.1 Façade System, drawing only (no title block)
     // Whole sheets, two per row, in set order (layout: 'sheets').
     layout: "sheets",
     media: media("p02", [
@@ -733,7 +762,7 @@ export const PROJECTS = [
       ["Tools", "Rhino + Grasshopper, robotic clay extrusion, glazing"],
       ["Scales", "Façade · 1.5 × 1.5 m fragment · two full-size tiles"],
     ],
-    cover: "assets/projects/p03/tiles-pair.jpg",
+    cover: "assets/projects/p03/print-layers.jpg", // hover image: the sliced toolpath layers
     media: media("p03", [
       [
         "tiles-offset.jpg",
@@ -1698,6 +1727,8 @@ export const PROJECTS = [
     ]),
   },
 ];
+// Order of the project list (and its numbering on the matrix).
+export const PROJECTS = ['p01', 'p04', 'p02', 'p03', 'p05', 'p06'].map(id => ALL_PROJECTS.find(p => p.id === id));
 
 // Levels: 1 introduced · 2 proficient · 3 expert. Drawn from the resume; adjust as you see fit.
 // Research entries: same fields as a project (id 'r01', 'r02'…). Shown under Projects + Research → Research.
@@ -1708,9 +1739,7 @@ export const RESEARCH = [
     "title": "Pre-Thesis Research",
     "year": "2026",
     "discipline": "Thesis preparation",
-    "topics": [
-      "research"
-    ],
+    "topics": ["research", "cybernetics"],
     "specs": [
       [
         "Format",
@@ -1727,8 +1756,8 @@ export const RESEARCH = [
     "kind": "paper",
     "title": "A History of Worldmaking",
     "year": "2026",
-    "discipline": "History + theory",
-    "topics": ["research", "control"],
+    "discipline": "Cybernetics + theory",
+    "topics": ["research", "control", "cybernetics"],
     "specs": [
       [
         "Course",
@@ -1984,7 +2013,7 @@ export const ABOUT = {
       notes: ['STEM coursework: Calculus I and II', 'Dean’s List, senior year'] }
   ],
   experience: [
-    { title: 'Teaching Assistant, Seminar', org: 'SCI-Arc', place: 'Los Angeles, CA', date: '2025–2026', notes: [] },
+    { title: 'Teaching Assistant, Seminar', org: 'SCI-Arc', place: 'Los Angeles, CA', date: '2026', notes: [] },
     { title: 'Teaching Assistant, Making + Meaning', org: 'SCI-Arc', place: 'Los Angeles, CA', date: '2025, 2026',
       notes: ['Support students in AI-assisted design, ZBrush, AutoCAD, laser cutting and 3D printing'] },
     { title: 'Media Assistant, SCI-Arc Channel', org: 'SCI-Arc', place: 'Los Angeles, CA', date: '2025',
@@ -1999,13 +2028,13 @@ export const ABOUT = {
   // Header carousel on the About tab. Placeholders until real photos are added.
   // About carousel: highlights across the work. fit 'contain' shows a drawing whole on its own background.
   gallery: [
+    { src: 'assets/projects/p01/wearable-xray.jpg', caption: 'Architectural Technologies · see-through view of the haptic wearable in the hand', fit: 'contain', bg: '#000000' },
     { src: 'assets/projects/p05/robot-track.jpg', caption: 'Robotics + Biopolymer Composites · ABB arm on its linear track' },
+    { src: 'assets/projects/p01/site-scan-stylized.jpg', caption: 'Architectural Technologies · stylized LiDAR point cloud of the site, building plot outlined' },
     { src: 'assets/projects/p01/breadboard.jpg', caption: 'Architectural Technologies · breadboard prototype of the haptic wearable: pulse sensor, haptic drivers and ESP32-C6' },
-    { src: 'assets/projects/p05/extruder-green-wide.jpg', caption: 'Robotics + Biopolymer Composites · robotic printing of a shell-aggregate panel' },
     { src: 'assets/projects/p01/stepped-ribs.jpg', caption: 'Architectural Technologies · detail of a robotically formed aluminium panel' },
     { src: 'assets/projects/p03/tiles-offset.jpg', caption: 'Purifying Façades x Studio RAP · 3D-printed, glazed ceramic tiles', fit: 'contain', bg: '#f4f4f4' },
     { src: 'assets/projects/p01/axon-01.jpg', caption: 'Architectural Technologies · wireframe axonometric of the CLT building', fit: 'contain', bg: '#000000' },
-    { src: 'assets/projects/p06/object-front-wide.jpg', caption: 'Earth as Object · rammed earth and found rock', fit: 'contain', bg: '#f1eae4' },
     { src: 'assets/projects/p01/cover-forming-closeup.jpg', caption: 'Architectural Technologies · incremental sheet forming on an ABB arm' }
   ]
 };

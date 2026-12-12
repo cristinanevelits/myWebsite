@@ -91,14 +91,46 @@ function mediaEl(m, { inViewer = false } = {}) {
     el('span', { textContent: `${m.type === 'video' ? 'VIDEO · AUTOPLAY' : 'IMAGE'} ${m.aspect.replace(/\s/g, '')}` }));
   return ph;
 }
-function tile(p, m, i) {
+// Each group's tiles are packed into full rows, so the grid never leaves a hole: 3 columns, where a
+// single tile is 1, a wide one 2 and a full one 3. A row that would come up short is completed by
+// widening or narrowing a neighbour (or letting a lone tile span the row). Singles in a row share one
+// crop (3:4, or a native item's own ratio); a wide tile fills the height its row-mate sets.
+// The viewer always shows the whole, uncropped item.
+// Labels are set in capitals; a word written with a lowercase letter inside (LiDAR) keeps it.
+const caps = t => t.split(/(LiDAR)/).map(w => w === 'LiDAR' ? ['L', el('span', { className: 'keepcase', textContent: 'i' }), 'DAR'] : w);
+function packRows(items, cols) {
+  const span = m => m.full ? cols : m.wide && cols === 3 ? 2 : 1;
+  const out = items.map(([m, i]) => ({ m, i, span: span(m) }));
+  const rows = [];
+  let row = [], fill = 0;
+  const close = () => {
+    if (!row.length) return;
+    if (fill < cols) {
+      if (row.length === 1) row[0].span = cols;                    // lone tile: span the row
+      else if (cols === 3 && fill === 2) row[0].span = 2;          // two singles: widen the first
+    }
+    rows.push(row); row = []; fill = 0;
+  };
+  for (const t of out) {
+    if (t.span === cols) { close(); rows.push([t]); continue; }
+    if (fill + t.span > cols) {
+      // a wide after a wide: narrow the first, so the pair fills a row
+      if (cols === 3 && fill === 2 && row.length === 1 && t.span === 2) { row[0].span = 1; fill = 1; }
+      else close();
+    }
+    row.push(t); fill += t.span;
+    if (fill === cols) close();
+  }
+  close();
+  return rows;
+}
+function tile(p, t, rowAspect) {
+  const { m, i, span } = t, cols = p.layout === 'sheets' ? 2 : 3;
   const frame = mediaEl(m);
-  // Grid tiles are cropped to shared shapes so rows line up: 3:4 for single tiles, 3:2 for wide ones
-  // (the same height as a 3:4 neighbour), and the item's own ratio when it spans the full width.
-  // The viewer always shows the whole, uncropped item.
-  frame.style.aspectRatio = p.layout === 'sheets' || m.full || m.native ? m.aspect : m.wide ? '3 / 2' : '3 / 4';   // native: keep the item's own frame
+  const ar = p.layout === 'sheets' ? m.aspect : span === cols ? m.aspect : span === 2 ? '3 / 2' : rowAspect;
+  frame.style.setProperty('--ar', ar);
   if (m.pos) frame.style.objectPosition = m.pos;   // which part of a cropped tile stays in view
-  const b = el('button', { type: 'button', className: `tile${m.wide ? ' tile--wide' : ''}${m.full ? ' tile--full' : ''}`,
+  const b = el('button', { type: 'button', className: `tile${span === 2 && cols === 3 ? ' tile--wide' : ''}${span === cols ? ' tile--full' : ''}`,
     ariaLabel: `Open ${m.type} ${i + 1} of ${p.media.length}`, onclick: () => openViewer(p, i) }, frame);
   if (m.type === 'video') b.append(el('span', { className: 'tile__badge', textContent: 'Video' }));
   return b;
@@ -111,9 +143,14 @@ function mediaGrid(p) {
     if (!g || g.name !== m.group) groups.push(g = { name: m.group, items: [] });
     g.items.push([m, i]);
   });
+  const cols = p.layout === 'sheets' ? 2 : 3;
   return el('div', { className: 'proj__media' }, groups.map(g => el('section', { className: 'media-group' },
-    el('h3', { className: 'media-group__label', textContent: g.name }),
-    el('div', { className: `grid${p.layout === 'sheets' ? ' grid--sheets' : ''}` }, g.items.map(([m, i]) => tile(p, m, i))))));
+    el('h3', { className: 'media-group__label' }, caps(g.name)),
+    el('div', { className: `grid${p.layout === 'sheets' ? ' grid--sheets' : ''}` },
+      packRows(g.items, cols).flatMap(row => {
+        const native = row.find(t => t.span === 1 && t.m.native);
+        return row.map(t => tile(p, t, native ? native.m.aspect : '3 / 4'));
+      })))));
 }
 // Projects and research share one list renderer; each goes into its own sub-tab.
 function renderProjects() {
@@ -251,6 +288,7 @@ function openViewer(p, index) {
   viewerFrom = document.activeElement;
   const v = $('viewer'), track = $('viewer-track');
   $('viewer-title').textContent = p.title;
+  viewerWork = p;
   track.replaceChildren(...p.media.map((m, i) => {
     const media = mediaEl(m, { inViewer: true });
     media.classList.add('slide__media');
@@ -258,7 +296,7 @@ function openViewer(p, index) {
     return el('figure', { className: 'slide', dataset: { index: i } },
       el('div', { className: 'slide__frame' }, media),
       el('figcaption', { className: 'slide__cap' },
-        el('span', { className: 'slide__num', textContent: `${String(i + 1).padStart(2, '0')} / ${String(p.media.length).padStart(2, '0')} · ${m.group}` }),
+        el('span', { className: 'slide__num' }, `${String(i + 1).padStart(2, '0')} / ${String(p.media.length).padStart(2, '0')} · `, caps(m.group)),
         el('span', { textContent: m.caption })));
   }));
   v.hidden = false;
@@ -278,7 +316,21 @@ function closeViewer() {
   $('viewer-track').replaceChildren();
   viewerFrom?.focus();
 }
-const setCounter = (i, n) => { $('viewer-count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`; };
+// The download button always points at the image or video currently on screen, saved under a
+// readable name (project-title-03.jpg).
+let viewerWork = null;
+const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const setCounter = (i, n) => {
+  $('viewer-count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+  const m = viewerWork?.media[i], dl = $('viewer-download');
+  dl.hidden = !m?.src;
+  if (!m?.src) return;
+  dl.href = m.src;
+  dl.download = `${slug(viewerWork.title)}-${String(i + 1).padStart(2, '0')}.${m.src.split('.').pop()}`;
+  const word = m.type === 'video' ? 'Download video' : 'Download image';
+  dl.setAttribute('aria-label', word);
+  dl.replaceChildren(el('span', { className: 'viewer__dlword', textContent: `${word} ↓` }), el('span', { className: 'viewer__dlshort', textContent: 'Save' }));   // phones show 'Save'
+};
 let slideObserver = null;
 function observeSlides(n) {
   slideObserver?.disconnect();
@@ -535,3 +587,22 @@ renderAbout();
 renderSkills();
 const start = location.hash.slice(1);
 showTab(TABS.includes(start) ? start : 'projects');
+
+// "LiDAR" keeps its lowercase i everywhere, even in labels set in capitals: each occurrence in the
+// page's text is wrapped in a span that opts out of text-transform, now and whenever content is added.
+const LIDAR = /LiDAR/;
+function keepLidar(root) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => LIDAR.test(n.nodeValue) && !n.parentElement?.closest('.keepcase, script, style, textarea, input, title')
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  const found = [];
+  while (walk.nextNode()) found.push(walk.currentNode);
+  for (const n of found) {
+    const parts = n.nodeValue.split(/(LiDAR)/);
+    n.replaceWith(...parts.map(t => t === 'LiDAR' ? Object.assign(document.createElement('span'), { className: 'keepcase', textContent: t }) : t));
+  }
+}
+keepLidar(document.body);
+new MutationObserver(list => { for (const r of list) for (const n of r.addedNodes) {
+  if (n.nodeType === 1) keepLidar(n); else if (n.nodeType === 3 && n.parentNode) keepLidar(n.parentNode);
+} }).observe(document.body, { childList: true, subtree: true });

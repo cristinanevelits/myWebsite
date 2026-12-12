@@ -138,6 +138,8 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
 
   // ---------- drawing ----------
   function draw() {
+    // Safety net: if the view ever holds a bad number, put it back rather than drawing nothing.
+    for (const k of ['yaw', 'pitch', 'zoom', 'px', 'py']) if (!Number.isFinite(view[k])) view[k] = k === 'zoom' ? START_ZOOM : k === 'pitch' ? -0.25 : 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const P = new Map(nodes.map(n => [n.id, project(n)]));
@@ -322,6 +324,13 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
   });
   const end = e => {
     pointers.delete(e.pointerId);
+    // One finger of a pinch lifted: carry on turning from the finger that is still down (a pinch has
+    // no last position, so without this the next move would turn the view by NaN and blank it).
+    if (drag?.pinch && pointers.size === 1) {
+      const [[sx, sy]] = [...pointers.values()];
+      drag = { node: null, sx, sy, lx: sx, ly: sy, lt: performance.now(), vx: 0, vy: 0, pan: false, moved: true };
+      return;
+    }
     // Fling: release a background drag (or a node) while moving and the spin keeps that speed and direction.
     if (drag && !drag.pinch && !drag.pan && drag.moved && !reduceMotion && performance.now() - drag.lt < 80) {
       const fy = drag.vx * (drag.node ? 0.0008 : 0.003), fp = drag.vy * (drag.node ? 0 : 0.0025);
@@ -342,7 +351,7 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   // Zoom only on ctrl/⌘ + scroll or a trackpad pinch (browsers report pinch as wheel + ctrlKey);
   // a plain scroll passes through so the page keeps scrolling.
-  const zoomTo = z => { view.zoom = Math.max(0.4, Math.min(4, z)); };
+  const zoomTo = z => { if (Number.isFinite(z)) view.zoom = Math.max(0.4, Math.min(4, z)); };
   canvas.addEventListener('wheel', e => {
     if (!(e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
@@ -351,7 +360,9 @@ export function createGraph(canvas, { nodes, links, colors, onSelect }) {
   // Safari reports trackpad pinches as gesture events instead.
   let gestureZoom = 1;
   canvas.addEventListener('gesturestart', e => { e.preventDefault(); gestureZoom = view.zoom; });
-  canvas.addEventListener('gesturechange', e => { e.preventDefault(); zoomTo(gestureZoom * e.scale); });
+  canvas.addEventListener('gesturechange', e => { e.preventDefault(); if (!drag?.pinch) zoomTo(gestureZoom * e.scale); });
+  // Two fingers on the matrix belong to the matrix: stop iOS from taking them for a page scroll or zoom.
+  canvas.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   canvas.addEventListener('dblclick', fit);
 
   if (saved) {
