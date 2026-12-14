@@ -1736,20 +1736,96 @@ export const RESEARCH = [
   {
     "id": "r01",
     "kind": "paper",
-    "title": "Pre-Thesis Research",
+    "title": "Material Memory: Designing Through Deformation",
     "year": "2026",
     "discipline": "Thesis preparation",
-    "topics": ["research", "cybernetics"],
+    "topics": [
+      "research",
+      "cybernetics",
+      "material",
+      "isf",
+      "robotic-fab",
+      "structure"
+    ],
     "specs": [
       [
         "Format",
         "Self-guided research"
+      ],
+      [
+        "Term",
+        "Fall 2026"
+      ],
+      [
+        "Stage",
+        "Thesis pre-research"
       ]
     ],
+    "course": "Self-guided pre-thesis research: how material behavior under seismic forces and vibration can inform the design and robotic fabrication of architecture, through literature, computational studies and formed sheet-material panels.",
+    "tags": [
+      "Seismic behavior",
+      "Material memory",
+      "Incremental sheet forming",
+      "Robotic fabrication",
+      "Markov chains",
+      "Springback"
+    ],
     "summaryLabel": "Description",
-    "summary": "Self-guided. Coming soon.",
-    "sections": [],
-    "pdfs": []
+    "summary": "A self-guided thesis proposal that turns research on deformation, hysteresis and mechanical memory into a family of robotically formed sheet-material panels, measured against their intended geometry and assembled into an architectural fragment, with a Markov-chain model of how materials move between states under load.",
+    "sections": [
+      [
+        "Abstract",
+        [
+          "This project investigates how research into seismic forces, vibration, and material deformation informs architectural design and robotic fabrication. The thesis studies how loading history affects material behavior and translates selected findings into the geometry, connections, and assembly of fabricated components.",
+          "The project combines a review of engineering research and architectural precedents, focused computational studies, and the robotic fabrication of a family of sheet-material panels. The project will document changes in geometry during fabrication, including the relationship between intended and achieved form. The computational study will examine Markov chains as a framework for representing material-state transitions and exploring predictions under defined loading assumptions.",
+          "The physical outcome will be an architectural fragment assembled from the fabricated panels, supported by a documented material and fabrication library. The thesis establishes a research-led design process connecting knowledge of seismic behavior with material transformation, robotic production, and architectural expression."
+        ]
+      ],
+      [
+        "Research scope",
+        [
+          "The central question is: How can knowledge of material behavior under seismic forces and vibration inform the design and robotic fabrication of architecture? Research will focus on deformation, hysteresis, buckling, and the influence of geometry and connections on response to loading. Structural dynamics literature will establish the seismic context, while mechanical-memory research will support the investigation of history-dependent behavior (Chopra; Paulsen and Keim; Shohat et al.).",
+          "Published findings and precedents will guide a limited set of panel studies using one selected sheet material and two or three geometric variations. Each study will identify the behavior it draws from the literature, the resulting design decision, and its architectural consequences. The research will examine how folds, curvature, joints, and openings influence the proposed assembly and its spatial expression (Menges)."
+        ]
+      ],
+      [
+        "Fabrication component",
+        [
+          "Robotic forming will translate the design studies into physical panels. Camera-based measurement or accessible scanning will compare intended geometry with the fabricated result and document springback and retained deformation. These observations will guide adjustments to a subsequent toolpath or panel design, drawing on measurement-informed approaches to incremental sheet forming (Fischer et al.).",
+          "The fabrication work will culminate in a small wall, screen, or shell fragment that demonstrates panel geometry, connections, and assembly. Its form will be developed through the research and the capabilities of available fabrication equipment. The prototype will assess fabrication feasibility and architectural expression; its seismic behavior will remain a research-informed proposition requiring future engineering validation."
+        ]
+      ],
+      [
+        "Computational study",
+        [
+          "Markov chains will be investigated through a small computational model of transitions between defined material conditions, using published data where suitable or explicitly stated simulation assumptions (Norris). Relevant history variables will be included in the state description to examine whether a Markov approximation is appropriate. This study will explore prediction conceptually and support understanding of material behavior."
+        ]
+      ],
+      [
+        "Project summary",
+        [
+          "Research seismic and vibration-related material behavior, translate selected findings into panel geometries, robotically fabricate and document them, and assemble an architectural fragment. The final work will bring together a concise research argument, computational studies, a material-specimen library, and a built demonstration of how research informs fabrication and architectural design."
+        ]
+      ],
+      [
+        "Sources and references",
+        [
+          "Chopra, Anil K. Dynamics of Structures: Theory and Applications to Earthquake Engineering. 5th ed. in SI units, Pearson, 2020.",
+          "Fischer, Joseph D., et al. “Iterative Learning Control of Single Point Incremental Sheet Forming Process Using Digital Image Correlation.” Procedia Manufacturing, vol. 34, 2019, pp. 940–49. https://doi.org/10.1016/j.promfg.2019.06.108.",
+          "Menges, Achim. “Material Computation: Higher Integration in Morphogenetic Design.” Architectural Design, vol. 82, no. 2, 2012, pp. 14–21. https://doi.org/10.1002/ad.1374.",
+          "Norris, J. R. Markov Chains. Cambridge University Press, 1997. https://doi.org/10.1017/CBO9780511810633.",
+          "Paulsen, Joseph D., and Nathan C. Keim. “Mechanical Memories in Solids, from Disorder to Design.” Annual Review of Condensed Matter Physics, vol. 16, 2025, pp. 61–81. https://doi.org/10.1146/annurev-conmatphys-032822-035544.",
+          "Shohat, Dor, et al. “Memory from Coupled Instabilities in Unfolded Crumpled Sheets.” Proceedings of the National Academy of Sciences, vol. 119, no. 28, 2022, article e2200028119. https://doi.org/10.1073/pnas.2200028119."
+        ],
+        "refs"
+      ]
+    ],
+    "pdfs": [
+      [
+        "Pre-thesis proposal (PDF)",
+        "assets/research/material-memory-pre-thesis.pdf"
+      ]
+    ]
   },
   {
     "id": "r02",
