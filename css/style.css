@@ -237,6 +237,7 @@ body.is-viewing { overflow: hidden; }
 .reel__frame figcaption { position: absolute; left: var(--gutter); bottom: 16px; right: 120px; font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #fff; mix-blend-mode: difference; opacity: 0; }
 .reel__frame.is-on figcaption { opacity: 1; transition: opacity 200ms 300ms; }
 #reel-1 .reel__frame figcaption { left: 16px; }
+.carousel.is-pair #reel-1 .reel__frame.is-on figcaption { opacity: 0; transition: none; }
 /* Film grain over both reels. */
 .carousel__grain { position: absolute; inset: -50%; pointer-events: none; z-index: 2; opacity: .22; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");

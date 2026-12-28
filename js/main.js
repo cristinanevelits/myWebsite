@@ -413,7 +413,7 @@ function typeLead() {
 const carousel = (() => {
   const reels = ABOUT.reels.map((items, r) => {
     const root = $(`reel-${r}`);
-    const frames = items.map((g, k) => el('figure', { className: 'reel__frame' },
+    const frames = items.map((g, k) => el('figure', { className: 'reel__frame', dataset: g.pair ? { pair: g.pair } : undefined },
       el('img', { src: g.src, alt: g.alt || '', loading: k < 2 ? 'eager' : 'lazy', decoding: 'async',
         style: g.fit === 'contain' ? 'object-fit:contain;background:#000' : '' }),
       el('figcaption', { textContent: g.caption })));
@@ -428,6 +428,9 @@ const carousel = (() => {
     const f = reel.frames[reel.i];
     f.classList.add('is-on');
     reel.frames.forEach((x, n) => x.setAttribute('aria-hidden', String(n !== reel.i)));
+    // Both halves of one image on screen → one caption.
+    const [a, b] = reels.map(r => r.frames[r.i]?.dataset.pair);
+    $('carousel').classList.toggle('is-pair', !!a && a === b);
     if (reel === reels[0]) count.textContent = `${String(reel.i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   };
   // One shared tempo: a tick every 900 ms, alternating sides, so each image holds 1.8 s and the
