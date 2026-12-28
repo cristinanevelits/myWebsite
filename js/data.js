@@ -2266,6 +2266,7 @@ export const ABOUT = {
   reels: [
     [
       { src: 'assets/about/l4.webp', caption: 'Architectural Technologies · see-through view of the haptic wearable' },
+      { src: 'assets/about/l0.webp', caption: 'Architectural Technologies · the wearable’s boards laid out in a grid', fit: 'contain' },
       { src: 'assets/about/l1.webp', caption: 'Architectural Technologies · incremental sheet forming' },
       { src: 'assets/about/l2.webp', caption: 'Robotics + Biopolymer Composites · ABB arm on its linear track' },
       { src: 'assets/about/l3.webp', caption: 'Robotics + Biopolymer Composites · printing ribs' },
@@ -2274,6 +2275,7 @@ export const ABOUT = {
     ],
     [
       { src: 'assets/about/r6.webp', caption: 'Architectural Technologies · the wearable’s pulse sensors and haptic discs' },
+      { src: 'assets/about/r0.webp', caption: 'Architectural Technologies · XIAO ESP32-C6, MAX30102 and DRV2605L boards', fit: 'contain' },
       { src: 'assets/about/r1.webp', caption: 'Architectural Technologies · stepped ribs' },
       { src: 'assets/about/r2.webp', caption: 'Robotics + Biopolymer Composites · mussel shells' },
       { src: 'assets/about/r3.webp', caption: 'Purifying Façades x Studio RAP · print layers' },

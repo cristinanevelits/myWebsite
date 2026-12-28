@@ -414,7 +414,8 @@ const carousel = (() => {
   const reels = ABOUT.reels.map((items, r) => {
     const root = $(`reel-${r}`);
     const frames = items.map((g, k) => el('figure', { className: 'reel__frame' },
-      el('img', { src: g.src, alt: g.alt || '', loading: k < 2 ? 'eager' : 'lazy', decoding: 'async' }),
+      el('img', { src: g.src, alt: g.alt || '', loading: k < 2 ? 'eager' : 'lazy', decoding: 'async',
+        style: g.fit === 'contain' ? 'object-fit:contain;background:#000' : '' }),
       el('figcaption', { textContent: g.caption })));
     root.replaceChildren(...frames);
     return { root, frames, i: 0 };
