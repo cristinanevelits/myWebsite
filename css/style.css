@@ -83,6 +83,7 @@ a { color: inherit; }
 .map__hud { position: absolute; left: var(--gutter); top: 18px; pointer-events: none; }
 .map__title { margin: 0; font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg); }
 .map__hint { margin: 4px 0 0; font: 11px var(--mono); color: var(--fg-3); }
+.map__clock { position: absolute; right: var(--gutter); top: 18px; margin: 0; font: 11px var(--mono); letter-spacing: .12em; color: var(--fg); font-variant-numeric: tabular-nums; pointer-events: none; }
 .map__legend { position: absolute; left: var(--gutter); bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; pointer-events: none;
   font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); max-width: calc(100% - 2 * var(--gutter) - 150px); }   /* leaves room for the zoom buttons */
 .map__legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -226,16 +227,30 @@ body.is-viewing { overflow: hidden; }
 .keepcase { text-transform: none; }
 .slide__num { font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-3); }
 
-/* ---------- about header: carousel ---------- */
-.carousel { position: relative; height: clamp(320px, 52vh, 560px); border-bottom: 1px solid var(--line); overflow: hidden; background: var(--bg-2); }
-.carousel__viewport { position: absolute; inset: 0; overflow: hidden; }
-.carousel__track { display: flex; height: 100%; transition: transform 1600ms cubic-bezier(.45, 0, .2, 1); }
-.cslide { flex: 0 0 100%; height: 100%; margin: 0; position: relative; }
-.cslide > img, .cslide > .ph { width: 100%; height: 100%; object-fit: cover; }
-.cslide figcaption { position: absolute; left: var(--gutter); bottom: 16px; font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-2); }
-.carousel__ui { position: absolute; right: var(--gutter); bottom: 12px; display: flex; align-items: center; gap: 10px; font: 10px var(--mono); letter-spacing: .1em; color: var(--fg-2); }
-.carousel__ui > button { border: 1px solid var(--line-2); background: rgba(15,15,15,.6); border-radius: 999px; width: 30px; height: 30px; cursor: pointer; color: var(--fg); }
-.carousel__ui > button:hover { border-color: var(--fg-2); }
+/* ---------- about header: two hard-cutting reels ---------- */
+.carousel { position: relative; height: clamp(260px, 46vh, 480px); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; background: #000; isolation: isolate; }
+.reel { position: relative; overflow: hidden; }
+.reel__frame { position: absolute; inset: 0; margin: 0; visibility: hidden; }
+.reel__frame > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reel__frame.is-on { visibility: visible; }
+/* Hard cuts: each image simply replaces the last, at its natural size. */
+.reel__frame figcaption { position: absolute; left: var(--gutter); bottom: 16px; right: 120px; font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #fff; mix-blend-mode: difference; opacity: 0; }
+.reel__frame.is-on figcaption { opacity: 1; transition: opacity 200ms 300ms; }
+#reel-1 .reel__frame figcaption { left: 16px; }
+/* Film grain over both reels. */
+.carousel__grain { position: absolute; inset: -50%; pointer-events: none; z-index: 2; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 900ms steps(6) infinite; }
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -7%); } 60% { transform: translate(-3%, 8%); } 80% { transform: translate(7%, 2%); } 100% { transform: translate(0, 0); } }
+.carousel__ui { position: absolute; right: var(--gutter); bottom: 10px; z-index: 3; display: flex; align-items: center; gap: 10px; font: 10px var(--mono); letter-spacing: .1em; color: #fff; }
+.carousel__count { mix-blend-mode: difference; }
+.carousel__ui > button { border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); border-radius: 999px; width: 30px; height: 30px; cursor: pointer; color: #fff; backdrop-filter: blur(6px); }
+.carousel__ui > button:hover { border-color: #fff; }
+@media (max-width: 680px) {
+  .carousel { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: clamp(380px, 64svh, 560px); }
+  #reel-1 .reel__frame figcaption { left: var(--gutter); }
+}
+@media (prefers-reduced-motion: reduce) { .carousel__grain { animation: none; } }
 
 /* ---------- about: text + CV sidebar ---------- */
 .about { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 48px 72px; align-items: start; }

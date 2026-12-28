@@ -406,40 +406,41 @@ function typeLead() {
   typeTimer = setTimeout(step, 600);
 }
 
-// ---------- about header: photo carousel ----------
+// ---------- about header: two reels ----------
+// Two panels side by side, each hard-cutting through its own stack of colour-graded stills.
+// Each cut is a plain swap: no zoom, no blur.
+// The two sides alternate on a steady beat.
 const carousel = (() => {
-  // An endless loop where every step is the same move: the row slides one image to the left, then
-  // the image that left is moved to the end of the row (an instant, invisible re-order). Going back
-  // does the reverse. Last → first is therefore exactly as smooth as any other step.
-  const track = $('carousel-track');
-  const items = ABOUT.gallery;
-  const slide = (g, k) => el('figure', { className: 'cslide' },
-    g.src ? el('img', { src: g.src, alt: g.alt || '', loading: k < 2 ? 'eager' : 'lazy', decoding: 'async',
-      style: g.fit === 'contain' ? `object-fit:contain;background:${g.bg || '#000'}` : '' })
-          : el('div', { className: 'ph' }, el('span', { textContent: `IMAGE ${String(k + 1).padStart(2, '0')}` })),
-    el('figcaption', { textContent: g.caption }));
-  track.replaceChildren(...items.map(slide));
-  let timer = 0, moving = false;
-  const jump = x => { track.style.transition = 'none'; track.style.transform = `translateX(${x}%)`; void track.offsetWidth; };
-  const glide = x => { track.style.transition = ''; track.style.transform = `translateX(${x}%)`; };
-  const label = () => [...track.children].forEach((c, n) => c.setAttribute('aria-hidden', String(n !== 0)));
-  track.addEventListener('transitionend', e => {
-    if (e.target !== track || !moving) return;
-    if (moving === 1) { track.append(track.firstElementChild); jump(0); }   // forward: first goes to the end
-    moving = false; label();
+  const reels = ABOUT.reels.map((items, r) => {
+    const root = $(`reel-${r}`);
+    const frames = items.map((g, k) => el('figure', { className: 'reel__frame' },
+      el('img', { src: g.src, alt: g.alt || '', loading: k < 2 ? 'eager' : 'lazy', decoding: 'async' }),
+      el('figcaption', { textContent: g.caption })));
+    root.replaceChildren(...frames);
+    return { root, frames, i: 0 };
   });
-  function step(dir) {
-    if (moving || items.length < 2) return;
-    if (dir > 0) { moving = 1; glide(-100); }
-    else { track.prepend(track.lastElementChild); jump(-100); moving = -1; glide(0); }   // back: last comes to the front
-  }
-  const stop = () => { clearInterval(timer); timer = 0; };
-  // A steady 4 s per image from the moment About opens.
-  const start = () => { stop(); if (moving === 1) { track.append(track.firstElementChild); } moving = false; jump(0); label(); if (!reduceMotion) timer = setInterval(() => step(1), 4000); };
-  const restart = () => { if (timer) { clearInterval(timer); timer = setInterval(() => step(1), 4000); } };   // reset the beat, don't interrupt a slide
-  $('carousel-prev').addEventListener('click', () => { step(-1); restart(); });
-  $('carousel-next').addEventListener('click', () => { step(1); restart(); });
-  jump(0); label();
+  const count = $('carousel-count');
+  const total = Math.max(...reels.map(r => r.frames.length));
+  const show = (reel, i) => {
+    reel.frames[reel.i].classList.remove('is-on');
+    reel.i = (i + reel.frames.length) % reel.frames.length;
+    const f = reel.frames[reel.i];
+    f.classList.add('is-on');
+    reel.frames.forEach((x, n) => x.setAttribute('aria-hidden', String(n !== reel.i)));
+    if (reel === reels[0]) count.textContent = `${String(reel.i + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  };
+  // One shared tempo: a tick every 900 ms, alternating sides, so each image holds 1.8 s and the
+  // left and right cut on the beat and the off-beat (left, right, left, right…). The opening
+  // x-ray pair holds a little longer before the first cut.
+  const TICK = 900, OPEN = 2400;
+  let timer = 0, side = 0;
+  const tick = () => { show(reels[side], reels[side].i + 1); side ^= 1; timer = setTimeout(tick, TICK); };
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  const start = () => { stop(); reels.forEach(r => show(r, r.i)); side = 0; if (!reduceMotion) timer = setTimeout(tick, OPEN); };
+  const jump = d => { const running = timer; stop(); reels.forEach(r => show(r, r.i + d)); side = 0; if (running) timer = setTimeout(tick, TICK * 2); };
+  $('carousel-prev').addEventListener('click', () => jump(-1));
+  $('carousel-next').addEventListener('click', () => jump(1));
+  reels.forEach(r => show(r, 0));
   return { start, stop };
 })();
 
@@ -537,6 +538,14 @@ const graph = createGraph($('graph'), {
 });
 graph.setChain(chain);
 $('map-fit').addEventListener('click', () => graph.fit());
+// Local time, top right of the matrix: hh:mm:ss, ticking on the second.
+const clock = $('map-clock'), pad = n => String(n).padStart(2, '0');
+(function tick() {
+  const d = new Date();
+  clock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  clock.dateTime = d.toISOString();
+  setTimeout(tick, 1000 - d.getMilliseconds());
+})();
 $('map-zoom-in').addEventListener('click', () => graph.zoomBy(1.25));
 $('map-zoom-out').addEventListener('click', () => graph.zoomBy(0.8));
 $('legend').replaceChildren(el('span', {}, el('i', { className: 'is-topic' }), 'Topic'), el('span', {}, el('i', { className: 'is-project' }), 'Project / research'),

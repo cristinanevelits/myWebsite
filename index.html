@@ -31,6 +31,7 @@
       <p class="map__title">Concept matrix</p>
       <p class="map__hint">Markov chain · focus shifts towards what visitors are most interested in</p>
     </div>
+    <time class="map__clock" id="map-clock" aria-label="Local time"></time>
     <div class="map__legend" id="legend" aria-hidden="true"></div>
     <div class="map__zoom">
       <button type="button" id="map-zoom-out" aria-label="Zoom out">−</button>
@@ -41,12 +42,15 @@
     <aside class="card" id="node-card" hidden aria-live="polite"></aside>
   </section>
 
-  <!-- Header on About: photo carousel -->
+  <!-- Header on About: two hard-cutting reels -->
   <section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Photos" hidden>
-    <div class="carousel__viewport"><div class="carousel__track" id="carousel-track"></div></div>
+    <div class="reel" id="reel-0"></div>
+    <div class="reel" id="reel-1"></div>
+    <div class="carousel__grain" aria-hidden="true"></div>
     <div class="carousel__ui">
-      <button type="button" id="carousel-prev" aria-label="Previous image">←</button>
-      <button type="button" id="carousel-next" aria-label="Next image">→</button>
+      <span class="carousel__count" id="carousel-count">01 / 06</span>
+      <button type="button" id="carousel-prev" aria-label="Previous images">←</button>
+      <button type="button" id="carousel-next" aria-label="Next images">→</button>
     </div>
   </section>
 

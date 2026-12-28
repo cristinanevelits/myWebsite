@@ -285,6 +285,43 @@ const ALL_PROJECTS = [
         { wide: true },
       ],
       [
+        "final-presentation.jpg",
+        "image",
+        "1800 / 2400",
+        "Final presentation",
+        "The final review setup: the two formed panels mounted on the cladding mock-up, beside the wearable prototypes and the presentation screen.",
+        { full: true },
+      ],
+      [
+        "final-panel-front.jpg",
+        "image",
+        "1448 / 1086",
+        "Final presentation",
+        "The two formed aluminium panels together, the diagonal ribs running across both sheets.",
+        { wide: true },
+      ],
+      [
+        "final-panel-angle.jpg",
+        "image",
+        "1087 / 1446",
+        "Final presentation",
+        "The cladding mock-up at an angle: formed panels over a cement board base on a timber frame.",
+      ],
+      [
+        "final-panel-elevation.jpg",
+        "image",
+        "887 / 1774",
+        "Final presentation",
+        "The mock-up in elevation, with the panels hung from aluminium clips above the cement board.",
+      ],
+      [
+        "final-panel-details.jpg",
+        "image",
+        "1254 / 1254",
+        "Final presentation",
+        "Details of the mock-up: stepped ribs, panel clips, fixings, the timber frame and the toolpath texture on the formed surface.",
+      ],
+      [
         "site-scan-axon.jpg",
         "image",
         "16 / 9",
@@ -2224,15 +2261,24 @@ export const ABOUT = {
     { title: 'UI/UX Design Program', org: 'Columbia University (online)', date: 'Mar–Sep 2024', notes: ['Figma, research, front-end development'] },
     { title: 'Full-Stack Development Program', org: 'UC Berkeley (online)', date: 'May–Oct 2023', notes: ['HTML, CSS, JavaScript, SQL'] }
   ],
-  // Header carousel on the About tab. Placeholders until real photos are added.
-  // About carousel: highlights across the work. fit 'contain' shows a drawing whole on its own background.
-  gallery: [
-    { src: 'assets/projects/p01/wearable-xray.jpg', caption: 'Architectural Technologies · see-through view of the haptic wearable in the hand', fit: 'contain', bg: '#000000' },
-    { src: 'assets/projects/p05/robot-track.jpg', caption: 'Robotics + Biopolymer Composites · ABB arm on its linear track' },
-    { src: 'assets/projects/p01/components-grid.jpg', caption: 'Architectural Technologies · the wearable’s boards laid out in a grid: XIAO ESP32-C6, MAX30102 pulse sensors and DRV2605L haptic drivers' },
-    { src: 'assets/projects/p01/stepped-ribs.jpg', caption: 'Architectural Technologies · detail of a robotically formed aluminium panel' },
-    { src: 'assets/projects/p03/tiles-offset.jpg', caption: 'Purifying Façades x Studio RAP · 3D-printed, glazed ceramic tiles', fit: 'contain', bg: '#f4f4f4' },
-    { src: 'assets/projects/p01/axon-01.jpg', caption: 'Architectural Technologies · wireframe axonometric of the CLT building', fit: 'contain', bg: '#000000' },
-    { src: 'assets/projects/p01/cover-forming-closeup.jpg', caption: 'Architectural Technologies · incremental sheet forming on an ABB arm' }
+  // About header: two side-by-side reels that hard-cut between colour-graded stills
+  // (made from the project photos into assets/about/). Each reel runs on its own beat.
+  reels: [
+    [
+      { src: 'assets/about/l4.webp', caption: 'Architectural Technologies · see-through view of the haptic wearable' },
+      { src: 'assets/about/l1.webp', caption: 'Architectural Technologies · incremental sheet forming' },
+      { src: 'assets/about/l2.webp', caption: 'Robotics + Biopolymer Composites · ABB arm on its linear track' },
+      { src: 'assets/about/l3.webp', caption: 'Robotics + Biopolymer Composites · printing ribs' },
+      { src: 'assets/about/l5.webp', caption: 'Earth as Object · rammed earth detail' },
+      { src: 'assets/about/l6.webp', caption: 'Architectural Technologies · formed aluminium panel' }
+    ],
+    [
+      { src: 'assets/about/r6.webp', caption: 'Architectural Technologies · the wearable’s pulse sensors and haptic discs' },
+      { src: 'assets/about/r1.webp', caption: 'Architectural Technologies · stepped ribs' },
+      { src: 'assets/about/r2.webp', caption: 'Robotics + Biopolymer Composites · mussel shells' },
+      { src: 'assets/about/r3.webp', caption: 'Purifying Façades x Studio RAP · print layers' },
+      { src: 'assets/about/r4.webp', caption: 'Robotics + Biopolymer Composites · robot wrist' },
+      { src: 'assets/about/r5.webp', caption: 'Robotics + Biopolymer Composites · nozzle on the lattice' },
+    ]
   ]
 };
